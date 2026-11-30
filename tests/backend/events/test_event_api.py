@@ -1,12 +1,16 @@
-"""Tests for the /events endpoints, run against a real Postgres."""
+"""Tests for the /api/events endpoints, run against a real Postgres."""
 
 import datetime as dt
 
 import pytest
+from cats.api.dependencies import get_current_user
 from cats.api.main import app
 from cats.database.database import get_db
+from cats.database.models import User
 from cats.events import service
 from cats.events.recurrence import build_rrule
+from cats.settings import settings
+from cats.users.service import get_default_user
 from fastapi.testclient import TestClient
 
 NOW = dt.datetime(2027, 1, 1, 12, tzinfo=dt.UTC)
@@ -14,13 +18,20 @@ JAN_4 = "2027-01-04T00:00:00-06:00"  # Monday, midnight in Chicago
 JAN_9 = "2027-01-09T00:00:00-06:00"
 
 
+def act_as(session, user_id):
+    """Make requests run as this user instead of the default user from .env."""
+    app.dependency_overrides[get_current_user] = lambda: session.get(User, user_id)
+
+
 @pytest.fixture
-def client(session):
+def client(session, owner_id):
     app.dependency_overrides[get_db] = lambda: session
+    act_as(session, owner_id)
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
 
 
 @pytest.fixture
@@ -41,10 +52,8 @@ def series(session, owner_id):
     )
 
 
-def week(client, owner_id):
-    return client.get(
-        "/events", params={"owner_id": owner_id, "start": JAN_4, "end": JAN_9}
-    )
+def week(client):
+    return client.get("/api/events", params={"start": JAN_4, "end": JAN_9})
 
 
 def test_list_returns_flattened_meetings(client, session, owner_id, series):
@@ -52,7 +61,7 @@ def test_list_returns_flattened_meetings(client, session, owner_id, series):
     service.cancel_occurrence(session, second.id)
     service.update_occurrence(session, third.id, title_override="Exam")
 
-    response = week(client, owner_id)
+    response = week(client)
 
     assert response.status_code == 200
     events = response.json()
@@ -72,11 +81,13 @@ def test_list_returns_flattened_meetings(client, session, owner_id, series):
     assert events[1]["title"] == "Exam"
 
 
-def test_list_only_shows_the_owners_events(client, owner_id, series):
-    response = client.get(
-        "/events", params={"owner_id": owner_id + 1, "start": JAN_4, "end": JAN_9}
-    )
-    assert response.json() == []
+def test_list_only_shows_the_current_users_events(client, session, series):
+    someone_else = User(email="else@example.com", first_name="Some", last_name="One")
+    session.add(someone_else)
+    session.flush()
+    act_as(session, someone_else.id)
+
+    assert week(client).json() == []
 
 
 @pytest.mark.parametrize(
@@ -87,10 +98,8 @@ def test_list_only_shows_the_owners_events(client, owner_id, series):
         ("2027-01-01T00:00:00Z", "2028-06-01T00:00:00Z"),  # too long
     ],
 )
-def test_list_rejects_bad_ranges(client, owner_id, start, end):
-    response = client.get(
-        "/events", params={"owner_id": owner_id, "start": start, "end": end}
-    )
+def test_list_rejects_bad_ranges(client, start, end):
+    response = client.get("/api/events", params={"start": start, "end": end})
     assert response.status_code == 422
 
 
@@ -98,7 +107,7 @@ def test_get_one_includes_cancelled_meetings(client, session, series):
     occurrence = service.occurrences_for_series(session, series.id)[1]
     service.cancel_occurrence(session, occurrence.id)
 
-    response = client.get(f"/events/{occurrence.id}")
+    response = client.get(f"/api/events/{occurrence.id}")
 
     assert response.status_code == 200
     assert response.json()["status"] == "cancelled"
@@ -119,11 +128,20 @@ def test_get_one_off_is_not_recurring(client, session, owner_id):
     )
     (occurrence,) = service.occurrences_for_series(session, one_off.id)
 
-    response = client.get(f"/events/{occurrence.id}")
+    response = client.get(f"/api/events/{occurrence.id}")
 
     assert response.json()["is_recurring"] is False
     assert response.json()["location"] is None
 
 
 def test_get_missing_event_is_404(client):
-    assert client.get("/events/999999999").status_code == 404
+    assert client.get("/api/events/999999999").status_code == 404
+
+
+def test_default_user_comes_from_env(session):
+    user = get_default_user(session)
+
+    assert user.email == settings.default_user_email
+    assert user.first_name == settings.default_user_first_name
+    # Asking again returns the same user instead of creating another.
+    assert get_default_user(session).id == user.id

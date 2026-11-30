@@ -3,11 +3,13 @@
 Usage (from the repo root): `make seed-schedule`, or after `make db-migrate`:
     uv run python scripts/add_schedule_info.py [--start YYYY-MM-DD]
 
-Every entry becomes an event series owned by user 1, which is the user the calendar
-screen currently asks for. If there is no user 1 yet, a test user is created.
+Every entry becomes an event series owned by the default user (DEFAULT_USER_* in .env),
+which is the user the app runs as until there is a login. The user is created if needed.
+It also adds a one-time "Welcome to CATS" event on today's date, marked as added by the
+system (event_type "system").
 
 Running it again is safe: an entry is skipped when its owner already has an event with
-the same title and start time.
+the same title and start time, and the welcome event is only added once.
 """
 
 import argparse
@@ -15,19 +17,20 @@ import datetime as dt
 import json
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
 from cats.database.database import SessionLocal
 from cats.database.models.event import EventSeries, EventType
 from cats.database.models.user.user import User
 from cats.events.recurrence import Weekday, build_rrule
 from cats.events.service import create_series
+from cats.users.service import get_default_user
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 DATA_FILE = "data/schedule_info.json"
 TIMEZONE = "America/Detroit"  # CMU's timezone
-OWNER_ID = 1  # matches the hard-coded user in front_end/src/features/calendar/CalendarScreen.tsx
-TEST_USER_EMAIL = "test.user@cmich.edu"
+WELCOME_TITLE = "Welcome to CATS"
+WELCOME_START_TIME = dt.time(9, 0)
+WELCOME_LENGTH = 30  # minutes
 
 WEEKDAY_CODES: dict[str, Weekday] = {
     "Monday": "MO",
@@ -60,23 +63,28 @@ def first_meeting(start: dt.date, days: list[str]) -> dt.date:
     return date
 
 
-def get_owner(session: Session) -> User:
-    """User 1 if it exists; otherwise the test user, created if needed."""
-    user = session.get(User, OWNER_ID)
-    if user is not None:
-        return user
-    user = session.scalar(select(User).where(User.email == TEST_USER_EMAIL))
-    if user is None:
-        user = User(email=TEST_USER_EMAIL, first_name="Test", last_name="User")
-        session.add(user)
-        session.flush()
-        print(f"Created test user {TEST_USER_EMAIL} with id {user.id}")
-    if user.id != OWNER_ID:
-        print(
-            f"Note: the events belong to user {user.id}, but the calendar screen asks "
-            f"for user {OWNER_ID}, so they won't show up there."
+def add_welcome_event(session: Session, owner: User, date: dt.date) -> bool:
+    """Add the one-time system welcome event on `date`. Returns False if it already exists."""
+    exists = session.scalar(
+        select(EventSeries.id).where(
+            EventSeries.owner_id == owner.id,
+            EventSeries.event_type == EventType.SYSTEM.value,
+            EventSeries.title == WELCOME_TITLE,
         )
-    return user
+    )
+    if exists is not None:
+        return False
+    create_series(
+        session,
+        event_type=EventType.SYSTEM.value,
+        title=WELCOME_TITLE,
+        owner_id=owner.id,
+        timezone=TIMEZONE,
+        start_date=date,
+        start_time=WELCOME_START_TIME,
+        duration_min=WELCOME_LENGTH,
+    )
+    return True
 
 
 def add_entry(
@@ -139,7 +147,10 @@ def main() -> None:
     print(f"Found {len(entries)} events in {DATA_FILE}")
 
     with SessionLocal() as session:
-        owner = get_owner(session)
+        owner = get_default_user(session)
+        print(f"Adding events for the default user, {owner.email} (id {owner.id})")
+        if not add_welcome_event(session, owner, dt.date.today()):
+            print(f"Skipping {WELCOME_TITLE!r}: already in the database")
         added = 0
         for entry in entries:
             if add_entry(session, owner, entry, args.start):

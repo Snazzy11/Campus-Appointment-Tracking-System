@@ -22,6 +22,9 @@ help: ## Show this help message
 setup: setup-hooks setup-env setup-backend setup-frontend ## Install everything and set up git hooks
 setup-env: ## Create .env from .env.example (keeps an existing .env)
 	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
+	@for key in $$(sed -n 's/^\([A-Z_]*\)=.*/\1/p' .env.example); do \
+		grep -q "^$$key=" .env || echo "warning: .env is missing $$key; copy it from .env.example"; \
+	done
 setup-frontend: ## Install frontend packages from the lockfile
 	@echo "downloading dependencies for the frontend from lockfiles"
 	pnpm --dir front_end install --frozen-lockfile
@@ -66,7 +69,7 @@ build-web: ## Build the web frontend into front_end/dist
 	@echo "building the web frontend for shipping"
 	pnpm --dir front_end build
 
-backend-up: ## Build and start the API + database containers
+backend-up: setup-env ## Build and start the API + database containers
 	@echo "starting the api and db containers"
 	docker compose up --build --wait
 	$(MAKE) db-migrate
@@ -104,7 +107,7 @@ db-downgrade: setup-env ## Undo the most recent migration
 ##@ Status and debugging
 
 health: ## Check that the API is responding
-	curl --fail --show-error --max-time 5 http://localhost:8000/health
+	curl --fail --show-error --max-time 5 http://localhost:8000/api/health
 	@echo
 
 status: ## Show running containers
@@ -175,7 +178,7 @@ import-osm: db-migrate ## Start and migrate the db if needed, then import data/g
 	@echo "Filling database with data from 'data/greater_cmu_area.osm'"
 	uv run python3 ./scripts/import_osm_locations.py
 
-seed-schedule: db-migrate ## Start and migrate the db if needed, then add the sample events from data/schedule_info.json
+seed-schedule: db-migrate ## Start and migrate the db if needed, then give the default user from .env the sample events in data/schedule_info.json
 	@echo "adding sample schedule events"
 	uv run python3 ./scripts/add_schedule_info.py
 

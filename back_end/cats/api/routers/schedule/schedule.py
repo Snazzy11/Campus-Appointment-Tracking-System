@@ -6,12 +6,12 @@ An event is stored as two pieces
 The frontend doesn't want both, so endpoints will return unified occurrences
 """
 
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import AwareDatetime
 
-from cats.api.dependencies import db_session
+from cats.api.dependencies import current_user, db_session
 from cats.events.service import calendar_entries, calendar_entry
 from cats.schemas.events import MAX_RANGE, EventOut
 
@@ -21,17 +21,16 @@ router = APIRouter(tags=["Schedule"])
 @router.get("/events", response_model=list[EventOut])
 def list_events(
     db: db_session,
-    # TODO: get user from authentication
-    owner_id: int,
+    user: current_user,
     start: Annotated[AwareDatetime, Query(description="Range start, with an offset")],
     end: Annotated[AwareDatetime, Query(description="Range end (exclusive)")],
 ):
-    """A user's events that start between `start` and `end`, minus cancelled ones."""
+    """The current user's events that start between `start` and `end`, minus cancelled ones."""
     if end <= start:
         raise HTTPException(status_code=422, detail="end must be after start")
     if end - start > MAX_RANGE:
         raise HTTPException(status_code=422, detail="range can be at most 366 days")
-    entries = calendar_entries(db, owner_id, start, end)
+    entries = calendar_entries(db, user.id, start, end)
     return [EventOut.model_validate(entry, from_attributes=True) for entry in entries]
 
 

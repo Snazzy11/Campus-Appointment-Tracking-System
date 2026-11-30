@@ -38,12 +38,17 @@ class WorkDetails(_Details):
     pass
 
 
+class SystemDetails(_Details):
+    pass
+
+
 # Every EventType needs an entry here; the assert below catches a new type added without one.
 DETAILS_SCHEMAS: dict[EventType, type[_Details]] = {
     EventType.CLASS: ClassDetails,
     EventType.CLUB: ClubDetails,
     EventType.MEETING: MeetingDetails,
     EventType.WORK: WorkDetails,
+    EventType.SYSTEM: SystemDetails,
 }
 assert set(DETAILS_SCHEMAS) == set(EventType), "every EventType needs a details schema"
 

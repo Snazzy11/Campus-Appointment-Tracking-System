@@ -41,6 +41,9 @@ class EventType(str, Enum):
     CLUB = "club"
     MEETING = "meeting"
     WORK = "work"
+    # Added by CATS itself rather than the user, like the welcome event (Google Calendar's
+    # holidays, say). The app shows these in a muted style labeled "Added by CATS".
+    SYSTEM = "system"
 
 
 class EventSeries(Base):

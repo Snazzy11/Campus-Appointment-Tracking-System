@@ -14,7 +14,7 @@ function getDevApiUrl() {
 }
 
 // Sends a GET request to the backend and returns the JSON it sends back.
-// Example: await getFromApi('/locations')
+// Example: await getFromApi('/api/locations')
 export async function getFromApi(path: string) {
   const response = await fetch(API_URL + path);
 
