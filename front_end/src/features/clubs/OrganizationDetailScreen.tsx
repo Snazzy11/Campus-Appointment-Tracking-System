@@ -58,7 +58,6 @@ export function OrganizationDetailScreen() {
     <Screen>
       <ScreenHeader
         title="Your next community"
-        subtitle="Explore something outside class."
         onBack={backToOrganizations}
       />
 

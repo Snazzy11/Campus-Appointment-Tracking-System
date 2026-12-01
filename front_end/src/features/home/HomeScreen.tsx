@@ -41,7 +41,6 @@ const BUTTONS: { title: string; subtitle: string; href: Href }[] = [
     subtitle: '',
     href: '/map',
   },
-
 ];
 
 const SCHEDULE_ROWS = [0, 1, 2, 3];
@@ -79,25 +78,24 @@ export function HomeScreen() {
   }
 
   return (
-    <Screen width='wide' hasTabBar >
+    <Screen width="wide" hasTabBar>
       {/* padding top should be consistent in all of the pages */}
-      <View style={{paddingTop: Spacing.xxxl}} > 
+      <View style={{ paddingTop: Spacing.xxxl }}>
         <ScreenHeader
-        title="Welcome back, User!"
-        action={
-          <IconButton
-            icon="heart"
-            variant="filled"
-            accessibilityLabel="Saved places"
-            onPress={() => router.push('/saved-places')}
-          />
-        
-        }
-      />
+          title="Welcome back, User!"
+          action={
+            <IconButton
+              icon="heart"
+              variant="filled"
+              accessibilityLabel="Saved places"
+              onPress={() => router.push('/saved-places')}
+            />
+          }
+        />
       </View>
-      
+
       {/* Wide: schedule, buttons. Phones: stacked appearance */}
-      <View style={[isWide ? styles.columnsWide : styles.columns, {paddingTop: Spacing.xxxl}]}>
+      <View style={[isWide ? styles.columnsWide : styles.columns, { paddingTop: Spacing.xxxl }]}>
         {/* Today's schedule column */}
         <View style={[styles.section, isWide && styles.scheduleColumn]}>
           <ThemedText type="bodyBold" style={TextStyles.subtitle}>
@@ -108,7 +106,7 @@ export function HomeScreen() {
               </ThemedText>
             )}
           </ThemedText>
-          
+
           {/* Makes skeleton copies of the schedule based on figma layout */}
           {status === 'loading' &&
             SCHEDULE_ROWS.map((i) => (
@@ -134,7 +132,7 @@ export function HomeScreen() {
               />
             ))}
         </View>
-        
+
         {/* Buttons for other actions you can do on the app: scheduling appointments, checking schedule for the whole week, checking the map, and maybe uploading schedule, etc */}
         <View style={[styles.section, isWide && styles.column]}>
           <SectionHeading title="What do you need today?" />

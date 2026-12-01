@@ -71,9 +71,7 @@ export function MapScreen() {
   return (
     <Screen width="wide" hasTabBar>
       <ScreenHeader
-        eyebrow="CATS / CAMPUS COMPANION"
         title="Find your way"
-        subtitle="Your next stop, a little closer."
       />
 
       {/* Wide screens: map on the left, route details on the right. Phones: stacked. */}

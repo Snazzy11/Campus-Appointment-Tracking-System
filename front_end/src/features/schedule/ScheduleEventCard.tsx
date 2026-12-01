@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   accentLine: {
     width: BorderWidth.eventAccent,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   textColumn: {
     flex: 1,

@@ -78,7 +78,6 @@ export function BookAppointmentScreen() {
     <Screen width="form">
       <ScreenHeader
         title="Book an appointment"
-        subtitle="A little guidance goes a long way."
         onBack={leave}
       />
 

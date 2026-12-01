@@ -85,7 +85,7 @@ export function TextField({
             borderColor,
             borderWidth,
           },
-          styles.label
+          styles.label,
         ]}
       />
 
@@ -117,5 +117,5 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: 'bold',
     fontSize: 20,
-  }
+  },
 });

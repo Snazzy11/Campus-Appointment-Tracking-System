@@ -44,30 +44,26 @@ export function WelcomeScreen() {
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
 
       <View style={styles.top}>
-        <ThemedText type="eyebrow" themeColor="brandAccent">
-          
-        </ThemedText>
+        <ThemedText type="eyebrow" themeColor="brandAccent"></ThemedText>
 
-        <View style={[styles.wordmark, { backgroundColor: theme.background}]}>
+        <View style={[styles.wordmark, { backgroundColor: theme.background }]}>
           {/* The gold panel is the same in light and dark mode, so the letters always use the
               light-mode maroon. (Dark mode's pink 'primary' would be unreadable on gold.) */}
           <View style={{ justifyContent: 'center', alignItems: 'center' }}>
             <ThemedText
-            type="logo"
-            style={{ color: Colors.dark.primary }}
-            accessibilityRole="header"
-            accessibilityLabel="CATS"
-          >
-            CATS
-          </ThemedText>
+              type="logo"
+              style={{ color: Colors.dark.primary }}
+              accessibilityRole="header"
+              accessibilityLabel="CATS"
+            >
+              CATS
+            </ThemedText>
           </View>
-          
         </View>
-        
-        <ThemedText type="body" themeColor="onPrimary" style={{textAlign: 'center'}}>
-          A hub for all of your scheduling needs for Central Michigan University students! 
-        </ThemedText>
 
+        <ThemedText type="body" themeColor="onPrimary" style={{ textAlign: 'center' }}>
+          A hub for all of your scheduling needs for Central Michigan University students!
+        </ThemedText>
       </View>
 
       <View style={styles.bottom}>

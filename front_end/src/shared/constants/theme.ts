@@ -93,7 +93,7 @@ export const Radius = {
   dateCell: 14,
   card: 10,
   hero: 22,
-  map: 24
+  map: 24,
 } as const;
 
 // ---------- Border widths ----------
@@ -183,7 +183,7 @@ export const TextStyles = {
   cardTitle: { fontFamily: Fonts.sans, fontSize: 18, fontWeight: 700, lineHeight: 24 },
   rowTitle: { fontFamily: Fonts.sans, fontSize: 15, fontWeight: 600, lineHeight: 20 },
   body: { fontFamily: Fonts.sans, fontSize: 18, fontWeight: 400, lineHeight: 20 },
-  label: {fontFamily: Fonts.sans, fontSize: 18, fontWeight: 600, lineWeight: 20}, 
+  label: { fontFamily: Fonts.sans, fontSize: 18, fontWeight: 600, lineWeight: 20 },
   bodyBold: { fontFamily: Fonts.sans, fontSize: 14, fontWeight: 600, lineHeight: 20 },
   supporting: { fontFamily: Fonts.sans, fontSize: 13, fontWeight: 400, lineHeight: 18 },
   caption: { fontFamily: Fonts.sans, fontSize: 12, fontWeight: 400, lineHeight: 16 },

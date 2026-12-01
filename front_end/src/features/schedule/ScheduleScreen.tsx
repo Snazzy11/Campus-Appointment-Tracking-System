@@ -155,9 +155,7 @@ export function ScheduleScreen() {
 function Header() {
   return (
     <ScreenHeader
-      eyebrow="CATS / CAMPUS COMPANION"
       title="My schedule"
-      subtitle="One place for your campus day."
     />
   );
 }

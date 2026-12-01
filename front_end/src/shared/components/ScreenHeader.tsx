@@ -29,7 +29,7 @@ export function ScreenHeader({ title, onBack, action }: ScreenHeaderProps) {
 
       <View style={styles.titleRow}>
         <View style={styles.textColumn}>
-          <ThemedText type="title" accessibilityRole="header" style={{fontWeight: 'bold'}}>
+          <ThemedText type="title" accessibilityRole="header" style={{ fontWeight: 'bold' }}>
             {title}
           </ThemedText>
         </View>

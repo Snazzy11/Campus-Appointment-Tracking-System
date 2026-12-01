@@ -41,7 +41,7 @@ export default function AppTabs() {
         tabBarInactiveTintColor: theme.textSecondary,
         tabBarLabelStyle: TextStyles.tabLabel,
         // below icon is for phones, shows the label below it.
-        tabBarLabelPosition: 'below-icon', 
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.backgroundElement,
           borderTopColor: theme.border,

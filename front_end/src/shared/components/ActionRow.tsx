@@ -23,7 +23,7 @@ type ActionRowProps = {
 // Used for Home actions, Settings rows, saved places and organizations.
 export function ActionRow({
   title,
-//subtitle,
+  //subtitle,
   onPress,
   leadingLabel,
   leading,

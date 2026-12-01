@@ -57,10 +57,7 @@ export function SignInScreen() {
 
   return (
     <Screen width="form">
-      <ScreenHeader
-        title="Sign-in"
-        onBack={() => goBackOr('/')}
-      />
+      <ScreenHeader title="Sign-in" onBack={() => goBackOr('/')} />
       <View style={styles.fields}>
         <TextField
           label="Email"

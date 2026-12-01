@@ -47,9 +47,7 @@ export function ClubsScreen() {
   return (
     <Screen width="wide" hasTabBar>
       <ScreenHeader
-        eyebrow="CATS / CAMPUS COMPANION"
-        title="Find your people"
-        subtitle="Make campus feel more like you."
+        title="Search for Student Ran Organizations"
       />
 
       <HeroCard

@@ -55,7 +55,6 @@ export function CreateAccountScreen() {
     <Screen width="form">
       <ScreenHeader
         title="Join your campus"
-        subtitle="A little less juggling. A lot more CATS."
         onBack={() => goBackOr('/sign-in')}
       />
 
