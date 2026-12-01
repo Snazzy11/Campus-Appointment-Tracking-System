@@ -9,7 +9,7 @@ import { ThemedText } from './ThemedText';
 
 type ActionRowProps = {
   title: string;
-  subtitle?: string;
+  // subtitle?: string;
   onPress: () => void;
   // Optional small number badge at the start, like "01" on Home.
   leadingLabel?: string;
@@ -23,7 +23,7 @@ type ActionRowProps = {
 // Used for Home actions, Settings rows, saved places and organizations.
 export function ActionRow({
   title,
-  subtitle,
+//subtitle,
   onPress,
   leadingLabel,
   leading,
@@ -35,7 +35,7 @@ export function ActionRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
+      //accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: theme.backgroundElement, minHeight },
@@ -53,11 +53,6 @@ export function ActionRow({
 
       <View style={styles.textColumn}>
         <ThemedText type="rowTitle">{title}</ThemedText>
-        {subtitle && (
-          <ThemedText type="caption" themeColor="textSecondary">
-            {subtitle}
-          </ThemedText>
-        )}
       </View>
 
       <Icon name="arrowRight" color={theme.primary} size={Size.iconSmall} />

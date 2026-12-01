@@ -42,12 +42,12 @@ const lightColors = {
 const darkColors: typeof lightColors = {
   text: '#F9F7F3',
   textSecondary: '#C0B7BD',
-  background: '#191619',
-  backgroundElement: '#272227',
+  background: '#1D0404',
+  backgroundElement: '#351020',
   backgroundSelected: '#44313B',
-  primary: '#E6AEC4',
+  primary: '#FFFFFF',
   onPrimary: '#351020',
-  border: '#5C515A',
+  border: '1D0404',
   success: '#A8CBAE',
   successBackground: '#263C2C',
   warning: '#E2C181',
@@ -91,10 +91,9 @@ export const Radius = {
   mapBuilding: 6,
   control: 12,
   dateCell: 14,
-  card: 16,
+  card: 10,
   hero: 22,
-  map: 24,
-  pill: 999, // any number bigger than half the height gives fully rounded ends
+  map: 24
 } as const;
 
 // ---------- Border widths ----------
@@ -123,7 +122,7 @@ export const Size = {
   // our own additions for a better web experience (not in Figma yet).
   formMaxWidth: 480, // forms and short flows (the spec's browserContentMaxWidth)
   readingMaxWidth: 760, // single-column screens like Schedule and Settings
-  wideMaxWidth: 1100, // screens with two columns or a grid like Home, Map and Clubs
+  wideMaxWidth: 1400, // screens with two columns or a grid like Home, Map and Clubs
   sidebarWidth: 240, // the navigation sidebar on wide screens
   touchTargetMin: 48,
   buttonMinHeight: 54,
@@ -176,14 +175,15 @@ export const Fonts = {
 
 // One entry per text style in the design. Use them through ThemedText: <ThemedText type="title">.
 export const TextStyles = {
-  logo: { fontFamily: Fonts.sans, fontSize: 86, fontWeight: 700, lineHeight: 96 },
-  welcomeTitle: { fontFamily: Fonts.sans, fontSize: 39, fontWeight: 700, lineHeight: 46 },
-  title: { fontFamily: Fonts.sans, fontSize: 28, fontWeight: 700, lineHeight: 34 },
-  hero: { fontFamily: Fonts.sans, fontSize: 25, fontWeight: 700, lineHeight: 30 },
+  logo: { fontFamily: Fonts.sans, fontSize: 60, fontWeight: 700, lineHeight: 96 },
+  welcomeTitle: { fontFamily: Fonts.sans, fontSize: 100, fontWeight: 700, lineHeight: 46 },
+  title: { fontFamily: Fonts.sans, fontSize: 40, fontWeight: 700, lineHeight: 34 },
+  hero: { fontFamily: Fonts.sans, fontSize: 30, fontWeight: 700, lineHeight: 30 },
   subtitle: { fontFamily: Fonts.sans, fontSize: 19, fontWeight: 700, lineHeight: 24 },
   cardTitle: { fontFamily: Fonts.sans, fontSize: 18, fontWeight: 700, lineHeight: 24 },
   rowTitle: { fontFamily: Fonts.sans, fontSize: 15, fontWeight: 600, lineHeight: 20 },
-  body: { fontFamily: Fonts.sans, fontSize: 14, fontWeight: 400, lineHeight: 20 },
+  body: { fontFamily: Fonts.sans, fontSize: 18, fontWeight: 400, lineHeight: 20 },
+  label: {fontFamily: Fonts.sans, fontSize: 18, fontWeight: 600, lineWeight: 20}, 
   bodyBold: { fontFamily: Fonts.sans, fontSize: 14, fontWeight: 600, lineHeight: 20 },
   supporting: { fontFamily: Fonts.sans, fontSize: 13, fontWeight: 400, lineHeight: 18 },
   caption: { fontFamily: Fonts.sans, fontSize: 12, fontWeight: 400, lineHeight: 16 },

@@ -8,9 +8,6 @@ import { ThemedText } from './ThemedText';
 
 type ScreenHeaderProps = {
   title: string;
-  subtitle?: string;
-  // Small maroon text above the title, e.g. "CATS / CAMPUS COMPANION".
-  eyebrow?: string;
   // Pass this to show a back arrow above the title.
   onBack?: () => void;
   // An optional button shown at the top right, e.g. the saved-places heart on Home.
@@ -19,7 +16,7 @@ type ScreenHeaderProps = {
 
 // The title block at the top of a screen.
 // Root screens (tabs) use `eyebrow`; pushed screens use `onBack`.
-export function ScreenHeader({ title, subtitle, eyebrow, onBack, action }: ScreenHeaderProps) {
+export function ScreenHeader({ title, onBack, action }: ScreenHeaderProps) {
   return (
     <View style={styles.container}>
       {onBack && (
@@ -32,19 +29,9 @@ export function ScreenHeader({ title, subtitle, eyebrow, onBack, action }: Scree
 
       <View style={styles.titleRow}>
         <View style={styles.textColumn}>
-          {eyebrow && (
-            <ThemedText type="eyebrow" themeColor="primary">
-              {eyebrow}
-            </ThemedText>
-          )}
-          <ThemedText type="title" accessibilityRole="header">
+          <ThemedText type="title" accessibilityRole="header" style={{fontWeight: 'bold'}}>
             {title}
           </ThemedText>
-          {subtitle && (
-            <ThemedText type="supporting" themeColor="textSecondary">
-              {subtitle}
-            </ThemedText>
-          )}
         </View>
         {action}
       </View>
@@ -62,7 +49,7 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     gap: Spacing.md,
   },
   textColumn: {
