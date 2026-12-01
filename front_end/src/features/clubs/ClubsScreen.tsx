@@ -46,15 +46,12 @@ export function ClubsScreen() {
 
   return (
     <Screen width="wide" hasTabBar>
-      <ScreenHeader
-        title="Search for Student Ran Organizations"
-      />
-
-      <HeroCard
-        variant="gold"
-        eyebrow="YOUR PEOPLE ARE OUT THERE."
-        title="Start with a shared curiosity."
-      />
+      <View style = {{paddingTop: Spacing.xxxl}}>
+        <ScreenHeader
+          title="Search for Student-Ran Organizations (clubs)"
+        />
+      </View>
+      
 
       <View style={styles.list}>
         <SectionHeading

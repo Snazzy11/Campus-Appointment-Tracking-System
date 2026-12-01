@@ -52,7 +52,7 @@ export function WelcomeScreen() {
           <View style={{ justifyContent: 'center', alignItems: 'center' }}>
             <ThemedText
               type="logo"
-              style={{ color: Colors.dark.primary }}
+              style={isDark ? { color: Colors.dark.primary } : {color: Colors.light.primary}}
               accessibilityRole="header"
               accessibilityLabel="CATS"
             >
