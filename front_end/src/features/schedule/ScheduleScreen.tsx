@@ -153,11 +153,7 @@ export function ScheduleScreen() {
 
 // The title block. Kept separate because it shows in every state of the screen.
 function Header() {
-  return (
-    <ScreenHeader
-      title="My schedule"
-    />
-  );
+  return <ScreenHeader title="My schedule" />;
 }
 
 const styles = StyleSheet.create({

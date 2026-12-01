@@ -56,10 +56,7 @@ export function OrganizationDetailScreen() {
 
   return (
     <Screen>
-      <ScreenHeader
-        title="Your next community"
-        onBack={backToOrganizations}
-      />
+      <ScreenHeader title="Your next community" onBack={backToOrganizations} />
 
       {status === 'loading' && (
         <>

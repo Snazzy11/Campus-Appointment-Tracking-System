@@ -46,12 +46,9 @@ export function ClubsScreen() {
 
   return (
     <Screen width="wide" hasTabBar>
-      <View style = {{paddingTop: Spacing.xxxl}}>
-        <ScreenHeader
-          title="Search for Student-Ran Organizations (clubs)"
-        />
+      <View style={{ paddingTop: Spacing.xxxl }}>
+        <ScreenHeader title="Search for Student-Ran Organizations (clubs)" />
       </View>
-      
 
       <View style={styles.list}>
         <SectionHeading

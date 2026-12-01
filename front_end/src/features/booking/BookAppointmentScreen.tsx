@@ -76,10 +76,7 @@ export function BookAppointmentScreen() {
 
   return (
     <Screen width="form">
-      <ScreenHeader
-        title="Book an appointment"
-        onBack={leave}
-      />
+      <ScreenHeader title="Book an appointment" onBack={leave} />
 
       {status === 'loading' && (
         <View style={styles.section}>

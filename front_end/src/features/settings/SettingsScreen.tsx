@@ -66,9 +66,7 @@ export function SettingsScreen() {
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        title="Your space"
-      />
+      <ScreenHeader title="Your space" />
 
       {/* The rows below keep working while the profile loads or if it fails (spec). */}
       {status === 'loading' && (
@@ -87,18 +85,9 @@ export function SettingsScreen() {
 
       <View style={styles.list}>
         <SectionHeading title="Your campus essentials" />
-        <ActionRow
-          title="My schedule"
-          onPress={() => router.navigate('/schedule')}
-        />
-        <ActionRow
-          title="Saved places"
-          onPress={() => router.push('/saved-places')}
-        />
-        <ActionRow
-          title="Student organizations"
-          onPress={() => router.navigate('/clubs')}
-        />
+        <ActionRow title="My schedule" onPress={() => router.navigate('/schedule')} />
+        <ActionRow title="Saved places" onPress={() => router.push('/saved-places')} />
+        <ActionRow title="Student organizations" onPress={() => router.navigate('/clubs')} />
       </View>
 
       <View style={styles.list}>

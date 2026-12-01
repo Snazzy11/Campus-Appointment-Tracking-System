@@ -53,10 +53,7 @@ export function CreateAccountScreen() {
 
   return (
     <Screen width="form">
-      <ScreenHeader
-        title="Join your campus"
-        onBack={() => goBackOr('/sign-in')}
-      />
+      <ScreenHeader title="Join your campus" onBack={() => goBackOr('/sign-in')} />
 
       <View style={styles.fields}>
         <TextField

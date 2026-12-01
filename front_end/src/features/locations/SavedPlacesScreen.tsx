@@ -53,10 +53,7 @@ export function SavedPlacesScreen() {
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        title="Saved places"
-        onBack={() => goBackOr('/home')}
-      />
+      <ScreenHeader title="Saved places" onBack={() => goBackOr('/home')} />
 
       <HeroCard
         variant="gold"
