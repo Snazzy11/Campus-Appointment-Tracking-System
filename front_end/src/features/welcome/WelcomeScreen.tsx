@@ -11,7 +11,7 @@ import { Colors, Radius, Spacing } from '@/shared/constants/theme';
 import { useColorScheme } from '@/shared/hooks/useColorScheme';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { enterApp } from '@/shared/navigation';
-
+import { TextStyles } from '@/shared/constants/theme';
 // Figma: "CATS · Welcome" (node 67:2)
 export function WelcomeScreen() {
   const theme = useTheme();
@@ -38,7 +38,7 @@ export function WelcomeScreen() {
   }, []);
 
   return (
-    <Screen width="form" backgroundColor="primary" contentStyle={styles.content}>
+    <Screen width="wide" backgroundColor="primary" contentStyle={styles.content}>
       {/* This screen has a dark maroon background in light mode (and light pink in dark mode),
           so the status bar text flips to stay readable. Only while this screen is visible. */}
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
@@ -57,7 +57,7 @@ export function WelcomeScreen() {
           </ThemedText>
         </View>
 
-        <ThemedText type="welcomeTitle" themeColor="onPrimary">
+        <ThemedText type="welcomeTitle" themeColor="onPrimary" style={TextStyles.title}>
           Campus Appointment Tracking System
         </ThemedText>
         <ThemedText type="body" themeColor="onPrimary">
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   bottom: {
     gap: Spacing.lg,
