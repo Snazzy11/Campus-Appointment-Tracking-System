@@ -58,7 +58,7 @@ export function TextField({
 
   return (
     <View style={[styles.container, disabled && { opacity: Opacity.disabled }]}>
-      <ThemedText type="caption" themeColor="textSecondary">
+      <ThemedText type="label" themeColor="textSecondary">
         {label}
       </ThemedText>
 
@@ -85,6 +85,7 @@ export function TextField({
             borderColor,
             borderWidth,
           },
+          styles.label,
         ]}
       />
 
@@ -112,5 +113,9 @@ const styles = StyleSheet.create({
     minHeight: Size.inputMinHeight,
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.control,
+  },
+  label: {
+    fontWeight: 'bold',
+    fontSize: 20,
   },
 });

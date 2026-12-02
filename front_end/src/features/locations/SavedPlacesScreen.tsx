@@ -53,11 +53,7 @@ export function SavedPlacesScreen() {
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        title="Saved places"
-        subtitle="Your favorite corners of campus."
-        onBack={() => goBackOr('/home')}
-      />
+      <ScreenHeader title="Saved places" onBack={() => goBackOr('/home')} />
 
       <HeroCard
         variant="gold"
@@ -99,7 +95,6 @@ export function SavedPlacesScreen() {
                 key={place.destinationId}
                 title={place.name}
                 // The building's official name comes from the backend (GET /locations).
-                subtitle={`${place.location.name} · ${place.description}`}
                 onPress={() => openOnMap(place.destinationId)}
               />
             ))}

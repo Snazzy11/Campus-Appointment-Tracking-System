@@ -7,7 +7,6 @@ import { InfoNote } from '@/shared/components/InfoNote';
 import { Screen } from '@/shared/components/Screen';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { TextField } from '@/shared/components/TextField';
-import { ThemedText } from '@/shared/components/ThemedText';
 import { Spacing } from '@/shared/constants/theme';
 import { enterApp, goBackOr } from '@/shared/navigation';
 
@@ -58,19 +57,10 @@ export function SignInScreen() {
 
   return (
     <Screen width="form">
-      <ScreenHeader
-        title="Welcome back"
-        subtitle="Sign in to your campus companion."
-        onBack={() => goBackOr('/')}
-      />
-
-      <ThemedText type="eyebrow" themeColor="primary">
-        YOUR CAMPUS, CONNECTED
-      </ThemedText>
-
+      <ScreenHeader title="Sign-in" onBack={() => goBackOr('/')} />
       <View style={styles.fields}>
         <TextField
-          label="University email"
+          label="Email"
           value={email}
           onChangeText={setEmail}
           errorText={emailError}
@@ -92,11 +82,6 @@ export function SignInScreen() {
         />
       </View>
 
-      <InfoNote
-        title="Try the student demo"
-        message="Details are prefilled for this walkthrough."
-      />
-
       {formError !== '' && <InfoNote variant="error" message={formError} />}
 
       <View style={styles.buttons}>
@@ -113,10 +98,6 @@ export function SignInScreen() {
           disabled={isSubmitting}
         />
       </View>
-
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.footer}>
-        For Central Michigan University students.
-      </ThemedText>
     </Screen>
   );
 }
@@ -126,7 +107,8 @@ const styles = StyleSheet.create({
     gap: Spacing.xl,
   },
   buttons: {
-    gap: Spacing.md,
+    marginTop: Spacing.lg,
+    gap: Spacing.lg,
   },
   footer: {
     textAlign: 'center',

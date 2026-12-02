@@ -66,11 +66,7 @@ export function SettingsScreen() {
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        eyebrow="CATS / CAMPUS COMPANION"
-        title="Your space"
-        subtitle="Make CATS work for you."
-      />
+      <ScreenHeader title="Your space" />
 
       {/* The rows below keep working while the profile loads or if it fails (spec). */}
       {status === 'loading' && (
@@ -89,21 +85,9 @@ export function SettingsScreen() {
 
       <View style={styles.list}>
         <SectionHeading title="Your campus essentials" />
-        <ActionRow
-          title="My schedule"
-          subtitle="Your day, in one place"
-          onPress={() => router.navigate('/schedule')}
-        />
-        <ActionRow
-          title="Saved places"
-          subtitle="Keep your go-to spots nearby"
-          onPress={() => router.push('/saved-places')}
-        />
-        <ActionRow
-          title="Student organizations"
-          subtitle="Find a community that fits"
-          onPress={() => router.navigate('/clubs')}
-        />
+        <ActionRow title="My schedule" onPress={() => router.navigate('/schedule')} />
+        <ActionRow title="Saved places" onPress={() => router.push('/saved-places')} />
+        <ActionRow title="Student organizations" onPress={() => router.navigate('/clubs')} />
       </View>
 
       <View style={styles.list}>

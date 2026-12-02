@@ -56,6 +56,7 @@ export function Button({
       accessibilityState={{ disabled, busy: loading }}
       style={({ pressed }) => [
         styles.button,
+        styles.textButton,
         variant === 'text' ? styles.textButton : styles.filledButton,
         colors.background && { backgroundColor: theme[colors.background] },
         pressed && { opacity: Opacity.pressed },

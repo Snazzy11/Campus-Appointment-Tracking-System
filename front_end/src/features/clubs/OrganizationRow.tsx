@@ -26,7 +26,6 @@ export function OrganizationRow({ organization, onPress }: OrganizationRowProps)
   return (
     <ActionRow
       title={organization.name}
-      subtitle={`${organization.categoryLabel} · ${organization.shortDescription}`}
       onPress={onPress}
       minHeight={Size.organizationRowMinHeight}
       leading={

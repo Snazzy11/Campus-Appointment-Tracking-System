@@ -153,13 +153,7 @@ export function ScheduleScreen() {
 
 // The title block. Kept separate because it shows in every state of the screen.
 function Header() {
-  return (
-    <ScreenHeader
-      eyebrow="CATS / CAMPUS COMPANION"
-      title="My schedule"
-      subtitle="One place for your campus day."
-    />
-  );
+  return <ScreenHeader title="My schedule" />;
 }
 
 const styles = StyleSheet.create({

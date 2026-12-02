@@ -46,17 +46,9 @@ export function ClubsScreen() {
 
   return (
     <Screen width="wide" hasTabBar>
-      <ScreenHeader
-        eyebrow="CATS / CAMPUS COMPANION"
-        title="Find your people"
-        subtitle="Make campus feel more like you."
-      />
-
-      <HeroCard
-        variant="gold"
-        eyebrow="YOUR PEOPLE ARE OUT THERE."
-        title="Start with a shared curiosity."
-      />
+      <View style={{ paddingTop: Spacing.xxxl }}>
+        <ScreenHeader title="Search for Student-Ran Organizations (clubs)" />
+      </View>
 
       <View style={styles.list}>
         <SectionHeading

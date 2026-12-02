@@ -44,35 +44,26 @@ export function WelcomeScreen() {
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
 
       <View style={styles.top}>
-        <ThemedText type="eyebrow" themeColor="brandAccent">
-          MADE FOR YOUR CAMPUS
-        </ThemedText>
+        <ThemedText type="eyebrow" themeColor="brandAccent"></ThemedText>
 
-        <View style={[styles.wordmark, { backgroundColor: theme.brandAccent }]}>
+        <View style={[styles.wordmark, { backgroundColor: theme.background }]}>
           {/* The gold panel is the same in light and dark mode, so the letters always use the
               light-mode maroon. (Dark mode's pink 'primary' would be unreadable on gold.) */}
-          <ThemedText
-            type="logo"
-            style={{ color: Colors.light.primary }}
-            accessibilityRole="header"
-            accessibilityLabel="CATS"
-          >
-            CATS
-          </ThemedText>
+          <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+            <ThemedText
+              type="logo"
+              style={isDark ? { color: Colors.dark.primary } : { color: Colors.light.primary }}
+              accessibilityRole="header"
+              accessibilityLabel="CATS"
+            >
+              CATS
+            </ThemedText>
+          </View>
         </View>
 
-        <ThemedText type="welcomeTitle" themeColor="onPrimary">
-          Campus life.{'\n'}All together.
+        <ThemedText type="body" themeColor="onPrimary" style={{ textAlign: 'center' }}>
+          A hub for all of your scheduling needs for Central Michigan University students!
         </ThemedText>
-        <ThemedText type="body" themeColor="onPrimary">
-          Your people, your plans, your way around. A campus companion for every day.
-        </ThemedText>
-
-        <View style={[styles.universityBadge, { backgroundColor: theme.backgroundSelected }]}>
-          <ThemedText type="eyebrow" themeColor="primary">
-            CENTRAL MICHIGAN UNIVERSITY
-          </ThemedText>
-        </View>
       </View>
 
       <View style={styles.bottom}>
@@ -83,9 +74,6 @@ export function WelcomeScreen() {
           loading={isRestoringSession}
           onPress={() => router.push('/sign-in')}
         />
-        <ThemedText type="caption" themeColor="onPrimary" style={styles.footer}>
-          A little less searching. A lot more living.
-        </ThemedText>
       </View>
     </Screen>
   );
@@ -108,7 +96,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   bottom: {
     gap: Spacing.lg,
