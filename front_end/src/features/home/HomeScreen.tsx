@@ -1,83 +1,104 @@
+import { Text, View } from 'react-native';
 
-import {ScrollView, StyleSheet, Pressable} from 'react-native';
+import { ActionRow } from '@/shared/components/ActionRow';
+import { HeroCard } from '@/shared/components/HeroCard';
+import { Icon } from '@/shared/components/Icon';
+import { IconButton } from '@/shared/components/IconButton';
+import { InfoNote } from '@/shared/components/InfoNote';
+import { Screen } from '@/shared/components/Screen';
+import { ScreenHeader } from '@/shared/components/ScreenHeader';
+import { SectionHeading } from '@/shared/components/SectionHeading';
+import { Skeleton } from '@/shared/components/Skeleton';
+import { ThemedText } from '@/shared/components/ThemedText';
+import { Opacity, Radius, Size, Spacing } from '@/shared/constants/theme';
+import { formatLongDate } from '@/shared/dates';
+import { useIsWideScreen } from '@/shared/hooks/useIsWideScreen';
+import { useTheme } from '@/shared/hooks/useTheme';
 
-import {ThemedText} from '@/shared/components/ThemedText';
-import {ThemedView} from '@/shared/components/ThemedView';
+import { getHomeSummary } from './homeService';
+import { HomeSummary } from './types';
 
-import {Spacing} from '@/shared/constants/theme';
+// The numbered shortcuts. These are fixed parts of the screen, not data from the backend.
+const ACTIONS: { number: string; title: string; subtitle: string; href: Href }[] = [
+  {
+    number: '01',
+    title: 'Meet a professor',
+    subtitle: 'Make space for a conversation.',
+    href: '/book-appointment',
+  },
+  {
+    number: '02',
+    title: 'Plan your classes',
+    subtitle: 'Stay one step ahead of your week.',
+    href: '/schedule',
+  },
+  {
+    number: '03',
+    title: 'Academic counseling',
+    subtitle: 'Find support for your next step.',
+    href: '/book-appointment',
+  },
+];
 
-
-
+// Figma: "CATS · Home" (node 67:17)
 export function HomeScreen() {
-  return (
+  const theme = useTheme();
+  const isWide = useIsWideScreen();
+  const [summary, setSummary] = useState<HomeSummary | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-    <ScrollView>
-      
-      <ThemedView style = {styles.container}>
-        <ThemedText>
-          Welcome to CATS
-          </ThemedText> 
-   
+  // Adding 1 to this number makes the effect below run again, which reloads the data.
+  // That is how "Try again" works.
+  const [loadCount, setLoadCount] = useState(0);
 
-      <ThemedText themeColor="textSecondary">
-       Your campus appointment dashboard
+  // Load once when the screen first appears.
+  useEffect(() => {
+    async function loadSummary() {
+      try {
+        const data = await getHomeSummary();
+        setSummary(data);
+        setStatus('ready');
+      } catch {
+        setStatus('error');
+      }
+    }
+
+    loadSummary();
+  }, [loadCount]);
+
+  function retry() {
+    setStatus('loading');
+    setLoadCount(loadCount + 1);
+  }
+
+  // The "Find your people" card. Defined once here and placed below, in a different spot
+  // depending on the screen width.
+  const findYourPeople = (
+    <Pressable
+      onPress={() => router.navigate('/clubs')}
+      accessibilityRole="button"
+      accessibilityLabel="Find your people. Explore student organizations"
+      style={({ pressed }) => [
+        styles.callout,
+        { backgroundColor: theme.backgroundSelected },
+        pressed && { opacity: Opacity.pressed },
+      ]}
+    >
+      <ThemedText type="bodyBold" themeColor="primary">
+        Find your people
       </ThemedText>
-
-      <ThemedView
-      type="backgroundElement"
-      style={styles.card} >
-
-        <ThemedText type ="smallBold">
-          Upcoming Appointments
+      <View style={styles.calloutLink}>
+        <ThemedText type="caption" themeColor="primary">
+          Explore student organizations
         </ThemedText>
+        <Icon name="arrowRight" color={theme.primary} size={Size.iconSmall} />
+      </View>
+    </Pressable>
+  );
 
-        <ThemedText>
-          No upcoming appointments
-        </ThemedText>
-
-        <Pressable
-        style={styles.button}
-
-        onPress={() => console.log('Book appoitmnent')} >
-
-          <ThemedText style={styles.buttonText}>
-            Book an Appoitment
-          
-          </ThemedText>
-        </Pressable>
-    
-    </ThemedView>
-      </ThemedView>
-    </ScrollView>
-    
+  return (
+    <View style={{ padding: 48 }}>
+      <Text>CATS</Text>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-
-  container: {
-
-    flexGrow: 1,
-    padding: Spacing.four,
-    gap: Spacing.three,
-  },
-
-  card: {
-    padding: Spacing.four,
-    borderRadius: 12,
-    gap: Spacing.two,
-    marginTop: Spacing.four,
-  },
-
-  button: {
-    backgroundColor: '#2563EB',
-    padding: Spacing.three,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-
-  buttonText: {
-    color: 'FFFFFF',
-    fontWeight: 'bold',
-  }
-});

@@ -1,11 +1,11 @@
 
-# Env variable to make outputs prettier
+# make outputs pretty
 export FORCE_COLOR := 1
 
 # Mark checks as fake targets
-.PHONY: help setup setup-frontend setup-backend setup-hooks application-up web-up build-web backend-up backend-down api-up db-up health status logs test-api lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck
+.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks application-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck import-osm events-extend
 
-# Running `make` with no target prints the help below.
+# Running `make` with no args also prints help
 .DEFAULT_GOAL := help
 
 ##@ Help
@@ -19,7 +19,9 @@ help: ## Show this help message
 
 ##@ Setup
 
-setup: setup-hooks setup-backend setup-frontend ## Install everything and set up git hooks
+setup: setup-hooks setup-env setup-backend setup-frontend ## Install everything and set up git hooks
+setup-env: ## Create .env from .env.example (keeps an existing .env)
+	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
 setup-frontend: ## Install frontend packages from the lockfile
 	@echo "downloading dependencies for the frontend from lockfiles"
 	pnpm --dir front_end install --frozen-lockfile
@@ -34,15 +36,19 @@ setup-hooks: ## Use the repo's git hooks (.githooks/)
 
 ##@ Run
 
-application-up: backend-up ## Start backend, run checks, then start the web app
+app-up: backend-up ## Start backend, run checks, then start the web app
 	$(MAKE) health
-	$(MAKE) test-api
+	$(MAKE) test-backend
 	$(MAKE) status
 	$(MAKE) web-up
 
 web-up: ## Start the frontend in the browser
 	@echo "using pnpm to start the front-end"
 	pnpm web
+
+mobile-up: ## Start the Expo dev server for phones/emulators (shows a QR code)
+	@echo "starting Expo for phones and emulators; scan the QR code or press a / i"
+	pnpm --dir front_end start
 
 build-web: ## Build the web frontend into front_end/dist
 	@echo "building the web frontend for shipping"
@@ -51,18 +57,37 @@ build-web: ## Build the web frontend into front_end/dist
 backend-up: ## Build and start the API + database containers
 	@echo "starting the api and db containers"
 	docker compose up --build --wait
+	$(MAKE) db-migrate
 
 backend-down: ## Stop the API + database containers
 	@echo "shutting down the backend"
 	docker compose down
 
-api-up: ## Run the API locally with auto-reload (no Docker)
+api-up: setup-env ## Run the API locally with auto-reload (no Docker)
 	@echo "starting just the api"
-	uv run uvicorn api.main:app --app-dir back_end/app --reload --port 8000
+	uv run uvicorn cats.api.main:app --reload --host 0.0.0.0 --port 8000
 
 db-up: ## Start only the database container
 	@echo "launching db docker instance"
 	docker compose up -d --wait db
+
+##@ Database migrations (Alembic)
+
+db-migrate: setup-env db-up ## Start the db if needed, then apply all migrations
+	@echo "applying database migrations"
+	uv run alembic upgrade head
+
+db-revision: require-message setup-env db-up ## Generate a migration from model changes: make db-revision m="add chats table"
+	uv run alembic upgrade head
+	uv run alembic revision --autogenerate -m "$(m)"
+
+# Runs before db-revision starts the database, so a missing m= fails right away
+require-message:
+	@test -n "$(m)" || (echo 'usage: make db-revision m="describe the change"  (the m= is required)' && exit 1)
+
+db-downgrade: setup-env ## Undo the most recent migration
+	@echo "reverting the latest migration"
+	uv run alembic downgrade -1
 
 ##@ Status and debugging
 
@@ -78,9 +103,9 @@ logs: ## Follow the API container's logs
 
 ##@ Backend checks
 
-test-api: ## Run backend API tests
-	@echo "runnning api tests..."
-	PYTHONPATH=back_end/app uv run pytest back_end/app/api/test_api.py -v
+test-backend: ## Run backend tests
+	@echo "runnning backend tests..."
+	uv run pytest tests/backend
 
 lint: ## Run backend linter (ruff)
 	@echo "Running linter checks"
@@ -130,4 +155,14 @@ validate-frontend: ## Run all frontend validations
 
 ##@ All checks
 
-validate: validate-backend validate-frontend ## Run all backend and frontend checks (what CI runs)
+validate: validate-backend validate-frontend ## Run all backend and frontend checks (CI runs these plus test-backend)
+
+##@ Scripts
+
+import-osm: db-migrate ## Start and migrate the db if needed, then import data/greater_cmu_area.osm
+	@echo "Filling database with data from 'data/greater_cmu_area.osm'"
+	uv run python3 ./scripts/import_osm_locations.py
+
+events-extend: db-migrate ## Extend recurring calendar events to the 12-month horizon (run daily)
+	@echo "extending event occurrences"
+	uv run python3 ./scripts/extend_event_occurrences.py
