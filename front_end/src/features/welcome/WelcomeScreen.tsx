@@ -44,7 +44,6 @@ export function WelcomeScreen() {
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
 
       <View style={styles.top}>
-
         <View style={[styles.wordmark, { backgroundColor: theme.brandAccent }]}>
           {/* The gold panel is the same in light and dark mode, so the letters always use the
               light-mode maroon. (Dark mode's pink 'primary' would be unreadable on gold.) */}

@@ -104,7 +104,6 @@ export function SignInScreen() {
           disabled={isSubmitting}
         />
       </View>
-
     </Screen>
   );
 }
