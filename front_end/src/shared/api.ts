@@ -13,6 +13,17 @@ function getDevApiUrl() {
   return 'http://' + (process.env.EXPO_OS !== 'web' && devHost ? devHost : 'localhost') + ':8000';
 }
 
+// A request the backend answered with an error. `detail` is the backend's message, when it
+// sent one meant for people (FastAPI's {"detail": "..."}).
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public detail?: string,
+  ) {
+    super(message);
+  }
+}
+
 // Sends a GET request to the backend and returns the JSON it sends back.
 // Example: await getFromApi('/api/locations')
 export async function getFromApi(path: string) {
@@ -23,4 +34,17 @@ export async function getFromApi(path: string) {
   }
 
   return response.json();
+}
+
+// Sends a multipart form (e.g. a file upload) as a POST and returns the JSON it sends back.
+export async function postFormToApi(path: string, form: FormData) {
+  const response = await fetch(API_URL + path, { method: 'POST', body: form });
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const detail = typeof body?.detail === 'string' ? body.detail : undefined;
+    throw new ApiError('Request to ' + path + ' failed with status ' + response.status, detail);
+  }
+
+  return body;
 }

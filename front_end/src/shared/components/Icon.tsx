@@ -21,6 +21,7 @@ const ICONS = {
   chevronRight: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   north: { ios: 'arrow.up', android: 'north', web: 'north' },
+  upload: { ios: 'square.and.arrow.up', android: 'upload', web: 'upload' },
 } satisfies Record<string, PlatformIconNames>;
 
 export type IconName = keyof typeof ICONS;
