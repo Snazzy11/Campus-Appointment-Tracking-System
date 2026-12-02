@@ -1,4 +1,6 @@
-import { Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ActionRow } from '@/shared/components/ActionRow';
 import { HeroCard } from '@/shared/components/HeroCard';
@@ -10,7 +12,7 @@ import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { SectionHeading } from '@/shared/components/SectionHeading';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { ThemedText } from '@/shared/components/ThemedText';
-import { Opacity, Radius, Size, Spacing } from '@/shared/constants/theme';
+import { Opacity, Radius, Size, Spacing, TextStyles } from '@/shared/constants/theme';
 import { formatLongDate } from '@/shared/dates';
 import { useIsWideScreen } from '@/shared/hooks/useIsWideScreen';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -18,29 +20,33 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { getHomeSummary } from './homeService';
 import { HomeSummary } from './types';
 
-// The numbered shortcuts. These are fixed parts of the screen, not data from the backend.
-const ACTIONS: { number: string; title: string; subtitle: string; href: Href }[] = [
+const BUTTONS: { title: string; subtitle: string; href: Href }[] = [
   {
-    number: '01',
-    title: 'Meet a professor',
-    subtitle: 'Make space for a conversation.',
+    title: 'Schedule an appointment',
+    subtitle: '',
     href: '/book-appointment',
   },
   {
-    number: '02',
-    title: 'Plan your classes',
-    subtitle: 'Stay one step ahead of your week.',
+    title: 'Check your schedule for this week',
+    subtitle: '',
     href: '/schedule',
   },
   {
-    number: '03',
-    title: 'Academic counseling',
-    subtitle: 'Find support for your next step.',
-    href: '/book-appointment',
+    title: 'Import your class schedule',
+    subtitle: '',
+    href: '/schedule',
+  },
+  {
+    title: 'Find your classes',
+    subtitle: '',
+    href: '/map',
   },
 ];
 
-// Figma: "CATS · Home" (node 67:17)
+const SCHEDULE_ROWS = [0, 1, 2, 3];
+const SCHEDULE_ROW_HEIGHT = 84;
+const TALL_CARD_MIN_HEIGHT = 700;
+
 export function HomeScreen() {
   const theme = useTheme();
   const isWide = useIsWideScreen();
@@ -71,34 +77,108 @@ export function HomeScreen() {
     setLoadCount(loadCount + 1);
   }
 
-  // The "Find your people" card. Defined once here and placed below, in a different spot
-  // depending on the screen width.
-  const findYourPeople = (
-    <Pressable
-      onPress={() => router.navigate('/clubs')}
-      accessibilityRole="button"
-      accessibilityLabel="Find your people. Explore student organizations"
-      style={({ pressed }) => [
-        styles.callout,
-        { backgroundColor: theme.backgroundSelected },
-        pressed && { opacity: Opacity.pressed },
-      ]}
-    >
-      <ThemedText type="bodyBold" themeColor="primary">
-        Find your people
-      </ThemedText>
-      <View style={styles.calloutLink}>
-        <ThemedText type="caption" themeColor="primary">
-          Explore student organizations
-        </ThemedText>
-        <Icon name="arrowRight" color={theme.primary} size={Size.iconSmall} />
-      </View>
-    </Pressable>
-  );
-
   return (
-    <View style={{ padding: 48 }}>
-      <Text>CATS</Text>
-    </View>
+    <Screen width="wide" hasTabBar>
+      {/* padding top should be consistent in all of the pages */}
+      <View style={{ paddingTop: Spacing.xxxl }}>
+        <ScreenHeader
+          title="Welcome back, User!"
+          action={
+            <IconButton
+              icon="heart"
+              variant="filled"
+              accessibilityLabel="Saved places"
+              onPress={() => router.push('/saved-places')}
+            />
+          }
+        />
+      </View>
+
+      {/* Wide: schedule, buttons. Phones: stacked appearance */}
+      <View style={[isWide ? styles.columnsWide : styles.columns, { paddingTop: Spacing.xxxl }]}>
+        {/* Today's schedule column */}
+        <View style={[styles.section, isWide && styles.scheduleColumn]}>
+          <ThemedText type="bodyBold" style={TextStyles.subtitle}>
+            Today’s schedule
+            {status === 'ready' && summary && (
+              <ThemedText type="body" style={TextStyles.button}>
+                {'  '}({formatLongDate(summary.today)})
+              </ThemedText>
+            )}
+          </ThemedText>
+
+          {/* Makes skeleton copies of the schedule based on figma layout */}
+          {status === 'loading' &&
+            SCHEDULE_ROWS.map((i) => (
+              <Skeleton key={i} height={SCHEDULE_ROW_HEIGHT} borderRadius={Radius.card} />
+            ))}
+
+          {status === 'error' && (
+            <InfoNote
+              variant="error"
+              title="Today’s plan didn’t load"
+              message="Your shortcuts still work."
+              actionLabel="Try again"
+              onAction={retry}
+            />
+          )}
+
+          {/* TODO: Gets schedule through the database here and maps out today's schedule */}
+          {status === 'ready' &&
+            SCHEDULE_ROWS.map((i) => (
+              <View
+                key={i}
+                style={[styles.scheduleRow, { backgroundColor: theme.backgroundSelected }]}
+              />
+            ))}
+        </View>
+
+        {/* Buttons for other actions you can do on the app: scheduling appointments, checking schedule for the whole week, checking the map, and maybe uploading schedule, etc */}
+        <View style={[styles.section, isWide && styles.column]}>
+          <SectionHeading title="What do you need today?" />
+          {BUTTONS.map((action) => (
+            <ActionRow
+              key={action.title}
+              title={action.title}
+              onPress={() => router.push(action.href)}
+            />
+          ))}
+        </View>
+      </View>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  columns: {
+    gap: Spacing.xl,
+  },
+  columnsWide: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.xl,
+  },
+  column: {
+    flex: 1,
+  },
+  section: {
+    gap: Spacing.md,
+  },
+  callout: {
+    gap: Spacing.xs,
+    padding: Spacing.lg,
+    borderRadius: Radius.card,
+  },
+  calloutLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  scheduleRow: {
+    height: SCHEDULE_ROW_HEIGHT,
+    borderRadius: Radius.card,
+  },
+  scheduleColumn: {
+    flex: 1.5,
+  },
+});

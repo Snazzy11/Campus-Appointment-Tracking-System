@@ -62,7 +62,7 @@ export function WelcomeScreen() {
         </View>
 
         <ThemedText type="welcomeTitle" themeColor="onPrimary">
-          Campus life.{'\n'}All together.
+          Campus Appointment Tracking System
         </ThemedText>
         <ThemedText type="body" themeColor="onPrimary">
           Your people, your plans, your way around. A campus companion for every day.
