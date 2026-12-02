@@ -1,8 +1,3 @@
-"""The default user: who the app runs as until there is a login.
-
-Its email and name come from DEFAULT_USER_* in .env (see .env.example).
-"""
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session

@@ -7,11 +7,10 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    # The user everything runs as until there is a login (see cats/users/service.py).
-    # `make seed-schedule` gives this user the sample schedule.
-    default_user_email: str
-    default_user_first_name: str
-    default_user_last_name: str
+    # See cats/users/service.py. Defaults let alembic and CI run without these in .env.
+    default_user_email: str = "test.user@cmich.edu"
+    default_user_first_name: str = "Test"
+    default_user_last_name: str = "User"
 
 
 settings = Settings()  # pyright: ignore[reportCallIssue]  # fields come from the environment

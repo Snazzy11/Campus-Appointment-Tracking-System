@@ -1,5 +1,5 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { IconButton } from '@/shared/components/IconButton';
@@ -31,36 +31,33 @@ export function ScheduleScreen() {
   const [week, setWeek] = useState<ScheduleWeek | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  // The week on screen right now. Tapping through weeks quickly can make an older request
-  // finish last; its answer is ignored instead of replacing the week you're looking at.
-  const currentWeekStart = useRef(weekStartDate);
-  useEffect(() => {
-    currentWeekStart.current = weekStartDate;
-  }, [weekStartDate]);
+  // Bumped by "Try again" to run the load below again.
+  const [attempt, setAttempt] = useState(0);
 
-  const loadWeek = useCallback(async () => {
-    try {
-      const data = await getScheduleWeek(weekStartDate);
-      if (currentWeekStart.current !== weekStartDate) return;
-      setWeek(data);
-      setStatus('ready');
-    } catch {
-      if (currentWeekStart.current !== weekStartDate) return;
-      setStatus('error');
-    }
-  }, [weekStartDate]);
-
-  // Reload every time the tab is shown or a different week is picked.
+  // Reload every time the tab is shown, a different week is picked, or "Try again" is pressed.
   // The old events stay on screen while the new ones load.
-  useFocusEffect(
-    useCallback(() => {
-      loadWeek();
-    }, [loadWeek]),
-  );
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    if (!isFocused) return;
+    // Set when the week changes or the tab loses focus, so a late response is dropped.
+    let stale = false;
+    getScheduleWeek(weekStartDate)
+      .then((data) => {
+        if (stale) return;
+        setWeek(data);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!stale) setStatus('error');
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isFocused, weekStartDate, attempt]);
 
   function retry() {
     setStatus('loading');
-    loadWeek();
+    setAttempt((n) => n + 1);
   }
 
   function selectDate(date: string) {

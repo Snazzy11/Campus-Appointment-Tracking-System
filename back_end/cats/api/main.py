@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from cats.api.routers.health.health import router as health_router
@@ -11,9 +11,6 @@ app = FastAPI(
     version="0.2.1",
 )
 
-# Every API route lives under /api, e.g. GET /api/health, GET /api/locations.
-api_prefix = "/api"
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -25,18 +22,10 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-
-# Health endpoint
-app.include_router(health_router, prefix=api_prefix)
-
-# api for messages (excluded until it becomes used)
-# app.include_router(messaging_router, prefix=api_prefix)
-
-# campus locations imported from OpenStreetMap
-app.include_router(locations_router, prefix=api_prefix)
-
-# rso info
-app.include_router(rso_router, prefix=api_prefix)
-
-# calendar events
-app.include_router(schedule_router, prefix=api_prefix)
+api = APIRouter(prefix="/api")
+api.include_router(health_router)
+# api.include_router(messaging_router)  # excluded until it becomes used
+api.include_router(locations_router)
+api.include_router(rso_router)
+api.include_router(schedule_router)
+app.include_router(api)

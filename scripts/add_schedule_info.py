@@ -15,6 +15,7 @@ the same title and start time, and the welcome event is only added once.
 import argparse
 import datetime as dt
 import json
+import sys
 from typing import Any
 
 from cats.database.database import SessionLocal
@@ -103,6 +104,8 @@ def add_entry(
         return False
 
     days = entry["days_of_week"]
+    if not days:
+        sys.exit(f"{entry['title']!r} in {DATA_FILE} has no days_of_week")
     event_type = entry["tag"]
     # Only class details have a field for the person; other types would reject it.
     details = {}
@@ -148,7 +151,7 @@ def main() -> None:
 
     with SessionLocal() as session:
         owner = get_default_user(session)
-        print(f"Adding events for the default user, {owner.email} (id {owner.id})")
+        print(f"Adding events for {owner.email} (id {owner.id})")
         if not add_welcome_event(session, owner, dt.date.today()):
             print(f"Skipping {WELCOME_TITLE!r}: already in the database")
         added = 0
@@ -157,9 +160,8 @@ def main() -> None:
                 added += 1
             else:
                 print(f"Skipping {entry['title']!r}: already in the database")
-        owner_id = owner.id  # read before commit; the session expires objects after it
         session.commit()
-    print(f"Added {added} events for user {owner_id}, starting {args.start}")
+    print(f"Added {added} events, starting {args.start}")
 
 
 if __name__ == "__main__":

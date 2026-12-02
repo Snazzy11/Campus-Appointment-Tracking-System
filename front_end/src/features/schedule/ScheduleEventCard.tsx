@@ -34,8 +34,6 @@ type ScheduleEventCardProps = {
 export function ScheduleEventCard({ event, onPress }: ScheduleEventCardProps) {
   const theme = useTheme();
   const accentColor = theme[ACCENT_COLORS[event.type]];
-  // Events CATS added itself (like the welcome event) say so, the way a calendar app labels
-  // holidays it added for you.
   const isSystem = event.type === 'system';
 
   const eyebrow = formatTimeRange(event.startTime, event.endTime);

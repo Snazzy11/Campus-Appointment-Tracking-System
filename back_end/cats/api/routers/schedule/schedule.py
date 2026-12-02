@@ -1,10 +1,4 @@
-"""Calendar / Schedule events API
-
-An event is stored as two pieces
-    EventSeries: Data a rrule
-    EventOccurrence: One per event
-The frontend doesn't want both, so endpoints will return unified occurrences
-"""
+"""Calendar events, one per occurrence with its series' fields merged in."""
 
 from typing import Annotated
 
@@ -25,19 +19,25 @@ def list_events(
     start: Annotated[AwareDatetime, Query(description="Range start, with an offset")],
     end: Annotated[AwareDatetime, Query(description="Range end (exclusive)")],
 ):
-    """The current user's events that start between `start` and `end`, minus cancelled ones."""
+    """The current user's events that start between `start` and `end`, minus cancelled ones.
+
+    Sorted by start time.
+    """
     if end <= start:
         raise HTTPException(status_code=422, detail="end must be after start")
     if end - start > MAX_RANGE:
-        raise HTTPException(status_code=422, detail="range can be at most 366 days")
-    entries = calendar_entries(db, user.id, start, end)
-    return [EventOut.model_validate(entry, from_attributes=True) for entry in entries]
+        raise HTTPException(
+            status_code=422, detail=f"range can be at most {MAX_RANGE.days} days"
+        )
+    return calendar_entries(db, user.id, start, end)
 
 
 @router.get("/events/{occurrence_id}", response_model=EventOut)
 def get_event(db: db_session, occurrence_id: int):
     """One meeting by its occurrence id. Cancelled meetings are returned too."""
+    # TODO: once there is a login, only return events the current user owns (404 otherwise).
+    # Right now any occurrence id can be read.
     entry = calendar_entry(db, occurrence_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="event not found")
-    return EventOut.model_validate(entry, from_attributes=True)
+    return entry

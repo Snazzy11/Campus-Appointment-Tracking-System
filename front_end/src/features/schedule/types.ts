@@ -29,18 +29,15 @@ export type ScheduleWeek = {
 
 // One event as GET /api/events sends it.
 // Keep this in sync with EventOut in back_end/cats/schemas/events.py.
-// The backend stores an event as a series (what it is and how it repeats) plus one
-// occurrence per meeting; this is the two combined.
 export type EventResponse = {
   occurrence_id: number;
   series_id: number;
-  event_type: string;
+  event_type: ScheduleEventType;
   title: string;
   location: string | null;
-  // ISO 8601 with a UTC offset, e.g. "2027-01-04T15:00:00Z". Use new Date(start_at).
-  start_at: string;
+  start_at: string; // ISO 8601 with an offset
   end_at: string;
   status: 'scheduled' | 'cancelled';
   is_recurring: boolean;
-  details: Record<string, unknown>; // type-specific fields, e.g. a class's instructor_name
+  details: Record<string, unknown>;
 };

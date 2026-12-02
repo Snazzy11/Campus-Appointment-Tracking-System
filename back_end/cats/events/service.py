@@ -494,12 +494,7 @@ def delete_series(session: Session, series_id: int) -> None:
 
 @dataclass(frozen=True)
 class CalendarEntry:
-    """One occurrence ready to display, with any overrides already applied.
-
-    This flattens the occurrence and its series into one row, so whoever displays it
-    doesn't need to know about the two tables. `series_id` and `is_recurring` are there
-    for edits: a recurring event needs "this event or all events?" asked first.
-    """
+    """One occurrence ready to display, with any overrides already applied."""
 
     occurrence_id: int
     series_id: int
