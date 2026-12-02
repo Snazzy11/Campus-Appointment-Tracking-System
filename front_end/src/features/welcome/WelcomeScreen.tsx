@@ -44,9 +44,6 @@ export function WelcomeScreen() {
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
 
       <View style={styles.top}>
-        <ThemedText type="eyebrow" themeColor="brandAccent">
-          MADE FOR YOUR CAMPUS
-        </ThemedText>
 
         <View style={[styles.wordmark, { backgroundColor: theme.brandAccent }]}>
           {/* The gold panel is the same in light and dark mode, so the letters always use the
@@ -65,7 +62,7 @@ export function WelcomeScreen() {
           Campus Appointment Tracking System
         </ThemedText>
         <ThemedText type="body" themeColor="onPrimary">
-          Your people, your plans, your way around. A campus companion for every day.
+          A hub for all of your scheduling needs for Central Michigan University students!
         </ThemedText>
 
         <View style={[styles.universityBadge, { backgroundColor: theme.backgroundSelected }]}>
@@ -83,9 +80,6 @@ export function WelcomeScreen() {
           loading={isRestoringSession}
           onPress={() => router.push('/sign-in')}
         />
-        <ThemedText type="caption" themeColor="onPrimary" style={styles.footer}>
-          A little less searching. A lot more living.
-        </ThemedText>
       </View>
     </Screen>
   );

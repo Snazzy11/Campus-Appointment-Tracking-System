@@ -60,13 +60,9 @@ export function SignInScreen() {
     <Screen width="form">
       <ScreenHeader
         title="Welcome back"
-        subtitle="Sign in to your campus companion."
+        subtitle="Sign in with your @cmich.edu credentials."
         onBack={() => goBackOr('/')}
       />
-
-      <ThemedText type="eyebrow" themeColor="primary">
-        YOUR CAMPUS, CONNECTED
-      </ThemedText>
 
       <View style={styles.fields}>
         <TextField
@@ -92,11 +88,6 @@ export function SignInScreen() {
         />
       </View>
 
-      <InfoNote
-        title="Try the student demo"
-        message="Details are prefilled for this walkthrough."
-      />
-
       {formError !== '' && <InfoNote variant="error" message={formError} />}
 
       <View style={styles.buttons}>
@@ -114,9 +105,6 @@ export function SignInScreen() {
         />
       </View>
 
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.footer}>
-        For Central Michigan University students.
-      </ThemedText>
     </Screen>
   );
 }

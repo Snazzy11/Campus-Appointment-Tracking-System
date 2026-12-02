@@ -54,8 +54,7 @@ export function CreateAccountScreen() {
   return (
     <Screen width="form">
       <ScreenHeader
-        title="Join your campus"
-        subtitle="A little less juggling. A lot more CATS."
+        title="Sign Up"
         onBack={() => goBackOr('/sign-in')}
       />
 
@@ -94,10 +93,6 @@ export function CreateAccountScreen() {
           disabled={isSubmitting}
         />
       </View>
-
-      <ThemedText type="caption" themeColor="textSecondary">
-        Demo details are filled in so you can explore. No account is created in this prototype.
-      </ThemedText>
 
       {formError !== '' && <InfoNote variant="error" message={formError} />}
 
