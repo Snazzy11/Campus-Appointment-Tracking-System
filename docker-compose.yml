@@ -7,10 +7,15 @@ services:
       # Listens on every network interface (not just 127.0.0.1) so phones and emulators on
       # the same Wi-Fi can reach the API. Anyone on your network can reach it while it runs.
       - "8000:8000"
+    # Optional so `docker compose down` etc. work before `make setup-env` creates it
+    env_file:
+      - path: .env
+        required: false
     environment:
+      # Overrides the .env value: inside Docker the database is at "db", not 127.0.0.1
       DATABASE_URL: "postgresql+psycopg2://cats:cats-devonly@db:5432/cats"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
       interval: 5s
       timeout: 3s
       retries: 3

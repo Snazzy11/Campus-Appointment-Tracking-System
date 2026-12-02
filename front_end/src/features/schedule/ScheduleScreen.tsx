@@ -1,7 +1,8 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { IconButton } from '@/shared/components/IconButton';
 import { InfoNote } from '@/shared/components/InfoNote';
 import { Screen } from '@/shared/components/Screen';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
@@ -10,101 +11,124 @@ import { Skeleton } from '@/shared/components/Skeleton';
 import { StatePanel } from '@/shared/components/StatePanel';
 import { ThemedText } from '@/shared/components/ThemedText';
 import { Radius, Size, Spacing } from '@/shared/constants/theme';
-import { addDays, formatLongDate, formatMonthAndYear } from '@/shared/dates';
+import { addDays, formatLongDate, formatMonthAndYear, startOfWeek, today } from '@/shared/dates';
 
 import { ScheduleEventCard } from './ScheduleEventCard';
 import { getScheduleWeek } from './scheduleService';
-import { ScheduleEvent, ScheduleWeek } from './types';
+import { ScheduleWeek } from './types';
 import { WeekStrip } from './WeekStrip';
 
 // Figma: "CATS · My schedule" (node 67:47)
 export function ScheduleScreen() {
   // The selected day is kept in the URL ("/schedule?date=2026-11-18"). That way other screens
   // can open a specific day, and the day stays selected when you switch tabs and come back.
+  // With no (or a malformed) date in the URL, today is selected.
   const params = useLocalSearchParams<{ date?: string }>();
+  const selectedDate =
+    params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today();
+  const weekStartDate = startOfWeek(selectedDate);
 
   const [week, setWeek] = useState<ScheduleWeek | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  async function loadWeek() {
-    try {
-      const data = await getScheduleWeek();
-      setWeek(data);
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }
+  // Bumped by "Try again" to run the load below again.
+  const [attempt, setAttempt] = useState(0);
 
-  // Reload every time the tab is shown, so a newly booked appointment appears right away.
+  // Reload every time the tab is shown, a different week is picked, or "Try again" is pressed.
   // The old events stay on screen while the new ones load.
-  useFocusEffect(
-    useCallback(() => {
-      loadWeek();
-    }, []),
-  );
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    if (!isFocused) return;
+    // Set when the week changes or the tab loses focus, so a late response is dropped.
+    let stale = false;
+    getScheduleWeek(weekStartDate)
+      .then((data) => {
+        if (stale) return;
+        setWeek(data);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!stale) setStatus('error');
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isFocused, weekStartDate, attempt]);
 
   function retry() {
     setStatus('loading');
-    loadWeek();
+    setAttempt((n) => n + 1);
   }
-
-  // First load still running (or failed) and nothing to show yet.
-  if (!week) {
-    return (
-      <Screen hasTabBar>
-        <Header />
-        {status === 'error' ? (
-          <StatePanel
-            variant="error"
-            title="Your schedule didn’t load"
-            message="Check your connection and try again."
-            actionLabel="Try again"
-            onAction={retry}
-          />
-        ) : (
-          <View style={styles.list}>
-            <Skeleton height={Size.dateCellMinHeight} borderRadius={Radius.dateCell} />
-            <Skeleton height={Size.eventCardMinHeight} />
-            <Skeleton height={Size.eventCardMinHeight} />
-          </View>
-        )}
-      </Screen>
-    );
-  }
-
-  // The 7 days of the week strip.
-  const days: string[] = [];
-  for (let i = 0; i < 7; i++) {
-    days.push(addDays(week.weekStartDate, i));
-  }
-
-  // Use the day from the URL if it is in this week; otherwise the default day.
-  const selectedDate =
-    params.date && days.includes(params.date) ? params.date : week.defaultSelectedDate;
-  const eventsForDay = week.events.filter((event) => event.date === selectedDate);
 
   function selectDate(date: string) {
     router.setParams({ date });
   }
 
-  function openEvent(event: ScheduleEvent) {
-    if (event.type === 'suggestion') {
-      router.push('/book-appointment');
-    } else if (event.type === 'advising') {
-      router.push('/appointment-confirmed');
-    }
-    // Classes and study blocks have no detail screen in the design.
+  // Moves to the same weekday in the week before (-7) or after (7).
+  function changeWeek(days: number) {
+    setStatus('loading');
+    selectDate(addDays(selectedDate, days));
   }
+
+  // The 7 days of the week strip.
+  const days: string[] = [];
+  for (let i = 0; i < 7; i++) {
+    days.push(addDays(weekStartDate, i));
+  }
+
+  const weekNavigation = (
+    <View style={styles.monthRow}>
+      <ThemedText type="eyebrow" themeColor="primary" style={styles.monthLabel}>
+        {formatMonthAndYear(selectedDate).toUpperCase()}
+      </ThemedText>
+      <IconButton
+        icon="chevronLeft"
+        accessibilityLabel="Previous week"
+        onPress={() => changeWeek(-7)}
+      />
+      <IconButton
+        icon="chevronRight"
+        accessibilityLabel="Next week"
+        onPress={() => changeWeek(7)}
+      />
+    </View>
+  );
+
+  // Nothing loaded for this week yet: the first load, or a different week was just picked.
+  if (!week || week.weekStartDate !== weekStartDate) {
+    return (
+      <Screen hasTabBar>
+        <Header />
+        <View style={styles.list}>
+          {weekNavigation}
+          {status === 'error' ? (
+            <StatePanel
+              variant="error"
+              title="Your schedule didn’t load"
+              message="Check your connection and try again."
+              actionLabel="Try again"
+              onAction={retry}
+            />
+          ) : (
+            <>
+              <Skeleton height={Size.dateCellMinHeight} borderRadius={Radius.dateCell} />
+              <Skeleton height={Size.eventCardMinHeight} />
+              <Skeleton height={Size.eventCardMinHeight} />
+            </>
+          )}
+        </View>
+      </Screen>
+    );
+  }
+
+  const eventsForDay = week.events.filter((event) => event.date === selectedDate);
 
   return (
     <Screen hasTabBar>
       <Header />
 
       <View style={styles.list}>
-        <ThemedText type="eyebrow" themeColor="primary">
-          {formatMonthAndYear(selectedDate).toUpperCase()}
-        </ThemedText>
+        {weekNavigation}
         <WeekStrip days={days} selectedDate={selectedDate} onSelectDate={selectDate} />
       </View>
 
@@ -130,23 +154,9 @@ export function ScheduleScreen() {
             onAction={() => router.push('/book-appointment')}
           />
         ) : (
-          eventsForDay.map((event) => (
-            <ScheduleEventCard
-              key={event.id}
-              event={event}
-              onPress={
-                event.type === 'suggestion' || event.type === 'advising'
-                  ? () => openEvent(event)
-                  : undefined
-              }
-            />
-          ))
+          eventsForDay.map((event) => <ScheduleEventCard key={event.id} event={event} />)
         )}
       </View>
-
-      <ThemedText type="caption" themeColor="textSecondary">
-        Example schedule · Booking adds your appointment.
-      </ThemedText>
     </Screen>
   );
 }
@@ -165,5 +175,12 @@ function Header() {
 const styles = StyleSheet.create({
   list: {
     gap: Spacing.md,
+  },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  monthLabel: {
+    flex: 1,
   },
 });

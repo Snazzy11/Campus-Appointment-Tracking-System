@@ -41,6 +41,7 @@ class EventType(str, Enum):
     CLUB = "club"
     MEETING = "meeting"
     WORK = "work"
+    SYSTEM = "system"  # added by CATS, not the user (e.g. the welcome event)
 
 
 class EventSeries(Base):

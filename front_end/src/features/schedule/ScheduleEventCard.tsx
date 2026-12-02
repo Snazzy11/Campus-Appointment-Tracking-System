@@ -18,14 +18,15 @@ import { ScheduleEvent, ScheduleEventType } from './types';
 // The color of the line on the left of each card.
 const ACCENT_COLORS: Record<ScheduleEventType, ThemeColor> = {
   class: 'success',
-  advising: 'primary',
-  study: 'warning',
-  suggestion: 'primary',
+  club: 'primary',
+  meeting: 'warning',
+  work: 'text',
+  system: 'textSecondary',
 };
 
 type ScheduleEventCardProps = {
   event: ScheduleEvent;
-  // Leave out for cards that don't open anything (classes and study blocks).
+  // Leave out for cards that don't open anything (none do yet).
   onPress?: () => void;
 };
 
@@ -33,15 +34,12 @@ type ScheduleEventCardProps = {
 export function ScheduleEventCard({ event, onPress }: ScheduleEventCardProps) {
   const theme = useTheme();
   const accentColor = theme[ACCENT_COLORS[event.type]];
-  const isSuggestion = event.type === 'suggestion';
+  const isSystem = event.type === 'system';
 
-  // The suggestion card has its own wording instead of a time and location (see Figma).
-  const eyebrow = isSuggestion
-    ? 'A LITTLE ROOM IN YOUR DAY'
-    : formatTimeRange(event.startTime, event.endTime);
-  const subtitle = isSuggestion
-    ? 'Explore a sample advising appointment'
-    : `${event.detail} · ${event.location}`;
+  const eyebrow = formatTimeRange(event.startTime, event.endTime);
+  const subtitle = [isSystem ? 'Added by CATS' : event.detail, event.location]
+    .filter((part) => part !== '')
+    .join(' · ');
 
   const content = (
     <>
@@ -51,14 +49,16 @@ export function ScheduleEventCard({ event, onPress }: ScheduleEventCardProps) {
           {eyebrow}
         </ThemedText>
         <ThemedText type="rowTitle">{event.title}</ThemedText>
-        <View style={styles.subtitleRow}>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {subtitle}
-          </ThemedText>
-          {isSuggestion && (
-            <Icon name="arrowRight" color={theme.textSecondary} size={Size.iconSmall} />
-          )}
-        </View>
+        {(subtitle !== '' || onPress) && (
+          <View style={styles.subtitleRow}>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {subtitle}
+            </ThemedText>
+            {onPress && (
+              <Icon name="arrowRight" color={theme.textSecondary} size={Size.iconSmall} />
+            )}
+          </View>
+        )}
       </View>
     </>
   );

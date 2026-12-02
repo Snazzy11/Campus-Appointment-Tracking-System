@@ -4,14 +4,14 @@ import { Location, SavedPlace } from './types';
 
 // All backend calls for the locations feature live in this file.
 
-// Real data: every named campus building, from GET /locations.
+// Real data: every named campus building, from GET /api/locations.
 export async function getLocations(): Promise<Location[]> {
-  return await getFromApi('/locations');
+  return await getFromApi('/api/locations');
 }
 
 // Which buildings the student has saved.
 // FAKE DATA: the backend can't save places yet, so this list is fixed. The buildings themselves
-// are real: they are looked up in GET /locations by name. Once there is a saved-places endpoint,
+// are real: they are looked up in GET /api/locations by name. Once there is a saved-places endpoint,
 // replace this list with a call to it. See FRONTEND_TASKS.md.
 const SAMPLE_SAVED_PLACES = [
   {

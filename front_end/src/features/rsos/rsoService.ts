@@ -4,5 +4,5 @@ import { RSO } from './types';
 
 // All backend calls for the RSOs are in this function.
 export async function getRSOs(): Promise<RSO[]> {
-  return await getFromApi('/rsos');
+  return await getFromApi('/api/rsos');
 }

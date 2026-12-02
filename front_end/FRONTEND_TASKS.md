@@ -40,31 +40,14 @@ Each of these needs the backend endpoint to exist first. The rule for all of the
 
 Note: our backend's Pydantic models usually use `snake_case` field names (`start_time`), while the TypeScript types use `camelCase` (`startTime`). Either set up the backend to send camelCase (Pydantic `alias_generator`), or rename the fields in `types.ts` and the screens. Decide once as a team and use it everywhere.
 
-### A1. Schedule
+### A1. Schedule (done)
 
-- **Goal:** the Schedule tab shows the student's real week instead of the sample week.
-- **Files:** `src/features/schedule/scheduleService.ts`, `src/features/schedule/types.ts`. Backend: `back_end/cats/api/routers/schedule/` (no endpoints yet).
-- **Expected response** (e.g. `GET /schedule/week?start=2026-11-16`), matching `ScheduleWeek` in `types.ts`:
-  ```json
-  {
-    "weekStartDate": "2026-11-16",
-    "defaultSelectedDate": "2026-11-18",
-    "events": [
-      {
-        "id": "cps340-2026-11-18",
-        "type": "class",
-        "title": "CPS 340",
-        "date": "2026-11-18",
-        "startTime": "08:30",
-        "endTime": "09:45",
-        "location": "Science building",
-        "detail": "Prof. Lee"
-      }
-    ]
-  }
-  ```
-  `type` is one of `class`, `advising`, `study`. The `suggestion` type (the "Book time for your next step" card) can come from the backend or be added in the service; decide with the backend team. `data/schedule_info.json` stores repeating classes differently (`days_of_week`, `length` in minutes), so the backend will need to turn those into one event per day.
-- **How to test:** start the backend, open the Schedule tab, tap each day and compare with the database. Stop the backend and check you get "Your schedule didn’t load" with a working "Try again".
+- **Status:** the Schedule tab shows the real week from `GET /api/events?start=...&end=...`, with previous/next week buttons. The backend answers for the default user in the root `.env` (`DEFAULT_USER_*`) until there is a login.
+- **Files:** `src/features/schedule/scheduleService.ts`, `src/features/schedule/types.ts`. Backend: `back_end/cats/api/routers/schedule/schedule.py`.
+- **Event types:** `class`, `club`, `meeting`, `work`, and `system` (added by CATS itself, such as the "Welcome to CATS" event; the card says "Added by CATS").
+- **Sample data:** `make seed-schedule` gives the default user the classes in `data/schedule_info.json` and a one-time welcome event on the day it runs.
+- **How to test:** run `make seed-schedule`, start the backend, open the Schedule tab, tap each day and step through weeks. Stop the backend and check you get "Your schedule didn’t load" with a working "Try again".
+- **Still to do:** a month view (pick a library first, e.g. `react-native-calendars` or `@marceloterreiro/flash-calendar`, and get a Figma design), and showing booked appointments once A2 is real.
 - **Figma:** My schedule (67-47)
 
 ### A2. Booking an appointment
@@ -76,7 +59,7 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
   - `POST /appointments` with `{ "offerId": "..." }` → the `ConfirmedAppointment`.
   - `GET /appointments/confirmed` → the student's `ConfirmedAppointment`, or `null`.
   - `clearDemoAppointment()` is only for the demo. Delete it and its call in `SettingsScreen.tsx` once bookings are real.
-- **How to test:** book from Home → "Meet a professor" and check the appointment appears on Schedule on the right day. Press Back on the confirmation screen and check you can't book twice. Make the POST fail (stop the backend) and check the red message appears, and that nothing shows as booked.
+- **How to test:** book from Home → "Meet a professor" and check the confirmation shows the right day. (Schedule shows only `/api/events` for now; add booked appointments there once this is real.) Press Back on the confirmation screen and check you can't book twice. Make the POST fail (stop the backend) and check the red message appears, and that nothing shows as booked.
 - **Figma:** Book appointment (67-22), Appointment confirmed (67-27)
 
 ### A3. Organizations

@@ -17,6 +17,8 @@ const ICONS = {
   back: { ios: 'arrow.left', android: 'arrow_back', web: 'arrow_back' },
   heart: { ios: 'heart', android: 'favorite', web: 'favorite' },
   arrowRight: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
+  chevronLeft: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  chevronRight: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   north: { ios: 'arrow.up', android: 'north', web: 'north' },
 } satisfies Record<string, PlatformIconNames>;

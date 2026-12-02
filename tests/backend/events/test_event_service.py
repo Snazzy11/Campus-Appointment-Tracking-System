@@ -196,7 +196,7 @@ def test_event_type_accepts_enum_members_and_their_lowercase_strings(session, ow
     session.expire_all()
 
     assert by_enum.event_type == by_text.event_type == "club"
-    assert {t.value for t in EventType} == {"class", "club", "meeting", "work"}
+    assert {t.value for t in EventType} == {"class", "club", "meeting", "work", "system"}
     with pytest.raises(ValueError):
         make(session, owner_id, event_type="CLUB", rrule=None)  # values are lowercase
 

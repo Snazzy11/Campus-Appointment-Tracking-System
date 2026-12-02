@@ -34,6 +34,22 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+// Today's date, e.g. "2026-11-18".
+export function today(): string {
+  return toIsoDate(new Date());
+}
+
+// The time of a Date in local time, e.g. "13:05".
+export function toTime(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+// The Monday on or before a date: "2026-11-18" (a Wednesday) -> "2026-11-16".
+export function startOfWeek(isoDate: string): string {
+  const daysSinceMonday = (parseDate(isoDate).getDay() + 6) % 7;
+  return addDays(isoDate, -daysSinceMonday);
+}
+
 // "2026-11-16" plus 2 days -> "2026-11-18".
 export function addDays(isoDate: string, days: number): string {
   const date = parseDate(isoDate);

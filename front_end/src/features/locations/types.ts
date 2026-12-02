@@ -1,4 +1,4 @@
-// The shape of one location, as returned by GET /locations.
+// The shape of one location, as returned by GET /api/locations.
 // Keep this in sync with LocationOut in back_end/cats/api/routers/locations/locations.py
 export type Location = {
   id: number;
@@ -15,6 +15,6 @@ export type SavedPlace = {
   name: string;
   // e.g. "Study spaces · Quiet corners"
   description: string;
-  // The real building from GET /locations, e.g. "CMU Park Library".
+  // The real building from GET /api/locations, e.g. "CMU Park Library".
   location: Location;
 };

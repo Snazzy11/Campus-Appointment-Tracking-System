@@ -98,7 +98,7 @@ export function SavedPlacesScreen() {
               <ActionRow
                 key={place.destinationId}
                 title={place.name}
-                // The building's official name comes from the backend (GET /locations).
+                // The building's official name comes from the backend (GET /api/locations).
                 subtitle={`${place.location.name} · ${place.description}`}
                 onPress={() => openOnMap(place.destinationId)}
               />
