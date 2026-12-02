@@ -13,10 +13,10 @@ import { ThemedText } from './ThemedText';
 // The five tabs, in order. `name` matches a file in src/app/(tabs)/.
 const TABS: { name: string; title: string; icon: IconName; href: Href }[] = [
   { name: 'home', title: 'Home', icon: 'home', href: '/home' },
-  { name: 'map', title: 'Map', icon: 'map', href: '/map' },
-  { name: 'schedule', title: 'Schedule', icon: 'schedule', href: '/schedule' },
+  { name: 'map', title: 'Your Map', icon: 'map', href: '/map' },
+  { name: 'schedule', title: 'Your Schedule', icon: 'schedule', href: '/schedule' },
   { name: 'clubs', title: 'Clubs', icon: 'clubs', href: '/clubs' },
-  { name: 'settings', title: 'Settings', icon: 'settings', href: '/settings' },
+  { name: 'settings', title: 'Your Settings', icon: 'settings', href: '/settings' },
 ];
 
 // The app's main navigation.
@@ -40,6 +40,8 @@ export default function AppTabs() {
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
         tabBarLabelStyle: TextStyles.tabLabel,
+        // below icon is for phones, shows the label below it.
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: theme.backgroundElement,
           borderTopColor: theme.border,
@@ -86,7 +88,12 @@ function TabIcon({ icon, focused }: TabIconProps) {
   const color = focused ? theme.primary : theme.textSecondary;
 
   return (
-    <View style={[styles.iconPill, focused && { backgroundColor: theme.backgroundSelected }]}>
+    <View
+      style={[
+        styles.iconPill,
+        focused && { backgroundColor: theme.backgroundSelected, justifyContent: 'center' },
+      ]}
+    >
       <Icon name={icon} color={color} size={Size.iconSmall} />
     </View>
   );
@@ -106,15 +113,19 @@ function Sidebar() {
         {
           backgroundColor: theme.backgroundElement,
           borderRightColor: theme.border,
-          paddingTop: Spacing.xxl + insets.top,
+          paddingTop: Spacing.xxl + insets.right,
         },
       ]}
       accessibilityRole="tablist"
     >
-      <ThemedText type="hero" themeColor="primary" style={styles.brand}>
-        CATS
-      </ThemedText>
+      {/* Text to represent cats */}
+      <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <ThemedText type="logo" themeColor="primary" style={styles.brand}>
+          CATS
+        </ThemedText>
+      </View>
 
+      {/* Properly displays all of the tabs with the icon being on the left and text being on the right... had to change how it was being viewed with rowTitle or something.*/}
       {TABS.map((tab) => {
         const focused = pathname === tab.href;
         const color = focused ? theme.primary : theme.textSecondary;
@@ -125,16 +136,21 @@ function Sidebar() {
               accessibilityRole="tab"
               accessibilityLabel={tab.title}
               accessibilityState={{ selected: focused }}
-              style={({ pressed }) => [
-                styles.sidebarItem,
-                focused && { backgroundColor: theme.backgroundSelected },
-                pressed && { opacity: Opacity.pressed },
-              ]}
             >
-              <Icon name={tab.icon} color={color} size={Size.iconSmall} />
-              <ThemedText type="rowTitle" style={{ color }}>
-                {tab.title}
-              </ThemedText>
+              {({ pressed }) => (
+                <View
+                  style={[
+                    styles.sidebarItem,
+                    focused && { backgroundColor: theme.backgroundSelected },
+                    pressed && { opacity: Opacity.pressed },
+                  ]}
+                >
+                  <Icon name={tab.icon} color={color} size={Size.iconSmall} />
+                  <ThemedText type="rowTitle" style={{ color }}>
+                    {tab.title}
+                  </ThemedText>
+                </View>
+              )}
             </Pressable>
           </Link>
         );
@@ -147,7 +163,6 @@ const styles = StyleSheet.create({
   iconPill: {
     width: Size.tabIconPillWidth,
     height: Size.tabIconPillHeight,
-    borderRadius: Radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -168,6 +183,6 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     minHeight: Size.touchTargetMin,
     paddingHorizontal: Spacing.md,
-    borderRadius: Radius.control,
+    borderRadius: 0,
   },
 });
