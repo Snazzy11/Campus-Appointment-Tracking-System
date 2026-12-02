@@ -173,14 +173,14 @@ const styles = StyleSheet.create({
     padding: Spacing.xxs,
   },
   circle: {
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
   originCenter: {
     width: Size.mapOriginDotCenter,
     height: Size.mapOriginDotCenter,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   north: {
     position: 'absolute',

@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   circle: {
     width: Size.successEmblem,
     height: Size.successEmblem,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
