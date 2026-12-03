@@ -66,11 +66,7 @@ export function SettingsScreen() {
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        eyebrow="CATS / CAMPUS COMPANION"
-        title="Your space"
-        subtitle="Make CATS work for you."
-      />
+      <ScreenHeader title="Settings" />
 
       {/* The rows below keep working while the profile loads or if it fails (spec). */}
       {status === 'loading' && (
@@ -87,53 +83,34 @@ export function SettingsScreen() {
       )}
       {status === 'ready' && <ProfileCard profile={profile} />}
 
-      <View style={styles.list}>
+      {/* need to reconnect onPress={() => {}} here */}
+      <View style={styles.settingsCards}>
         <SectionHeading title="Your campus essentials" />
-        <ActionRow
-          title="My schedule"
-          subtitle="Your day, in one place"
-          onPress={() => router.navigate('/schedule')}
-        />
-        <ActionRow
-          title="Saved places"
-          subtitle="Keep your go-to spots nearby"
-          onPress={() => router.push('/saved-places')}
-        />
-        <ActionRow
-          title="Student organizations"
-          subtitle="Find a community that fits"
-          onPress={() => router.navigate('/clubs')}
-        />
+        <ActionRow title="About" subtitle="Learn more about CATS" />
+        <ActionRow title="Notifications" subtitle="Manage your notification preferences" />
+        <ActionRow title="Account Details" subtitle="View and edit your account information" />
       </View>
 
-      <View style={styles.list}>
-        <SectionHeading
-          title="Appearance"
-          description="Choose light or dark mode, or match your device."
-        />
+      <View style={styles.settingsCards}>
+        <SectionHeading title="Appearance" />
         <AppearancePicker />
       </View>
 
       {signOutError !== '' && <InfoNote variant="error" message={signOutError} />}
 
       {/* Spec: a secondary button, not red. Red is only for errors and destructive actions. */}
-      <Button
-        label="Sign out of demo"
-        variant="secondary"
-        onPress={handleSignOut}
-        loading={isSigningOut}
-      />
+      <Button label="Sign Out" variant="secondary" onPress={handleSignOut} loading={isSigningOut} />
 
       <ThemedText type="caption" themeColor="textSecondary" style={styles.footer}>
-        CATS · A campus companion prototype
+        CATS
       </ThemedText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    gap: Spacing.md,
+  settingsCards: {
+    gap: Spacing.lg,
   },
   footer: {
     textAlign: 'center',
