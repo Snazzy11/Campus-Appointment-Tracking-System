@@ -9,7 +9,7 @@ export type Location = {
 
 // A place the student saved, shown on the Saved places screen.
 export type SavedPlace = {
-  // Matches a destination on the Map tab, e.g. "library" or "student-union".
+  // Database location ID used to select the building on the Map tab.
   destinationId: string;
   // Short name from the design, e.g. "Library".
   name: string;

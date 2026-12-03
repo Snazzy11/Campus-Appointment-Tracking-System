@@ -15,13 +15,11 @@ export async function getLocations(): Promise<Location[]> {
 // replace this list with a call to it. See FRONTEND_TASKS.md.
 const SAMPLE_SAVED_PLACES = [
   {
-    destinationId: 'library',
     name: 'Library',
     description: 'Study spaces · Quiet corners',
     buildingName: 'CMU Park Library',
   },
   {
-    destinationId: 'student-union',
     name: 'Student union',
     description: 'Meetups · Community spaces',
     buildingName: 'Bovee University Center',
@@ -38,7 +36,7 @@ export async function getSavedPlaces(): Promise<SavedPlace[]> {
     // Skip a saved building the database doesn't have (e.g. the import hasn't been run).
     if (location) {
       savedPlaces.push({
-        destinationId: place.destinationId,
+        destinationId: String(location.id),
         name: place.name,
         description: place.description,
         location,

@@ -46,7 +46,7 @@ export function SavedPlacesScreen() {
     setLoadCount(loadCount + 1);
   }
 
-  // Opens the Map tab with this place's route.
+  // Opens the Map tab centered on this building.
   function openOnMap(destinationId: string) {
     router.navigate({ pathname: '/map', params: { destination: destinationId } });
   }
