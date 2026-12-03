@@ -82,12 +82,11 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
 
 ### A5. Map and routes
 
-- **Goal:** the Map tab's buildings and routes come from the backend.
-- **Files:** `src/features/map/mapService.ts`, `src/features/map/types.ts`. Backend: `back_end/cats/api/routers/maps/` (no endpoints yet).
-- **Expected responses:** `GET /map` → `CampusMap`, `GET /map/routes/{destinationId}` → `MapRoute` (see `types.ts`; positions are percentages of the map).
-- **Needs a decision:** the design is a drawn, illustrative map ("NOT LIVE GPS"). If the team wants a real map with GPS instead, that is a new feature: it needs `react-native-maps`, a `MapScreen.web.tsx` for the browser, and a location-permission design.
-- **How to test:** open the Map tab, then Saved places → Student union, and check the route changes without stacking two Map screens (press Back once).
-- **Figma:** Map (67-32, 67-498)
+- **Implemented:** real native/browser maps with building markers from `GET /api/locations`, building search, selection and saved-place links.
+- **Files:** `src/features/map/`; setup and limitations are in its `README.md`.
+- **Data:** `make import-osm` imports the checked-in OSM file into PostGIS.
+- **Remaining:** walking routes, entrances and current-location permissions.
+- **How to test:** search for Pearce Hall, select it, then open a saved place and verify its building is centered.
 
 ### A6. Accounts (sign in, create account, profile)
 
