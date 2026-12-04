@@ -80,10 +80,10 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
 
 ### A5. Map and routes
 
-- **Implemented:** real native/browser maps with building markers from `GET /api/locations`, building search, selection and saved-place links.
+- **Implemented:** real native/browser maps with building markers and outlines from `GET /api/locations`, building search, selection and saved-place links.
 - **Files:** `src/features/map/`; setup and limitations are in its `README.md`.
 - **Data:** `make import-osm` imports the checked-in OSM file into PostGIS.
-- **Remaining:** walking routes, entrances and current-location permissions.
+- **Remaining:** walking routes, entrances and current-location permissions. Plan: `docs/campus-routing-plan.md`.
 - **How to test:** search for Pearce Hall, select it, then open a saved place and verify its building is centered.
 
 ### A6. Accounts (sign in, create account, profile)

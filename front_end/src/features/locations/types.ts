@@ -5,4 +5,7 @@ export type Location = {
   name: string;
   latitude: number;
   longitude: number;
+  // The building's footprint as GeoJSON, or null if it's only mapped as a point.
+  // coordinates: polygons -> rings (the first ring is the outside, the rest are holes) -> [lon, lat].
+  outline: { type: 'MultiPolygon'; coordinates: number[][][][] } | null;
 };

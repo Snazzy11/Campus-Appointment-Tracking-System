@@ -21,3 +21,13 @@ class Location(Base):
         ),
         nullable=True,
     )
+
+    # The building's footprint from OSM. Null for places mapped only as a point.
+    outline = mapped_column(
+        Geometry(
+            geometry_type="MULTIPOLYGON",
+            srid=GEO_SRID,
+            spatial_index=True,
+        ),
+        nullable=True,
+    )
