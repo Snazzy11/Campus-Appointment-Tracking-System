@@ -4,7 +4,7 @@ An [Expo](https://docs.expo.dev) app written in React Native + TypeScript.
 We are using expo so the app is portable between browsers, iOS, Android.
 We're on **Expo SDK 58** (React 19.3, React Native 0.88, Expo Router 58; see `expo` in `package.json`). Expo changes a lot between SDK versions, so use the [SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/) rather than the "latest" docs or older tutorials. `AGENTS.md` in the repo root contains Expo's guidance for AI coding tools, and this README follows it.
 
-> **SDK upgrades go on their own branch.** Run `pnpm exec expo install expo@<version>`, then `pnpm exec expo install --fix` and `pnpm dlx expo-doctor`, and fix anything `make validate-frontend` reports. Changing the SDK means everyone needs a matching Expo Go (see [Which device can I use?](#which-device-can-i-use)), so tell the team before merging.
+> **SDK upgrades go on their own branch.** Run `pnpm exec expo install expo@<version>`, then `make frontend-fix-deps` and `make frontend-doctor`, and fix anything `make validate-frontend` reports. Changing the SDK means everyone needs a matching Expo Go (see [Which device can I use?](#which-device-can-i-use)), so tell the team before merging.
 
 We use [EAS](https://docs.expo.dev/eas/) to build and distribute the app. Because the App Store's Expo Go stops at SDK 54, iPhones run the app through TestFlight, which needs an Apple Developer Program membership (the team can get funding for one).
 
@@ -145,7 +145,7 @@ API key (only if it's revoked): an Admin creates one in App Store Connect → Us
 
 Before committing, run `make frontend-format` and then `make validate-frontend`. (`make validate` checks backend and frontend together.)
 The same commands work as `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm validate` from inside `front_end/`.
-After changing packages or `app.json`, also run `pnpm dlx expo-doctor` from `front_end/` (it should report `20/20 checks passed`). If it says packages are out of date, fix them with `pnpm exec expo install --fix`.
+After changing packages or `app.json`, also run `make frontend-doctor` (it should report `20/20 checks passed`). If it says packages are out of date, fix them with `make frontend-fix-deps`.
 Settings live in `.prettierrc.json` (formatting) and `eslint.config.js` (lint rules).
 
 ## Where things go
