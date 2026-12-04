@@ -4,6 +4,7 @@
 from cats.database.models.event import EventOccurrence, EventSeries
 from cats.database.models.location import Location
 from cats.database.models.rso import RSO
+from cats.database.models.saved_location import SavedLocation
 from cats.database.models.user.user import User
 
 __all__ = [
@@ -11,5 +12,6 @@ __all__ = [
     "EventOccurrence",
     "EventSeries",
     "Location",
+    "SavedLocation",
     "User",
 ]

@@ -73,21 +73,18 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
 
 ### A4. Saved places
 
-- **Goal:** saved places come from the student's account instead of a fixed list. The buildings already come from the real `GET /locations`.
-- **Files:** `src/features/locations/locationService.ts` (replace `SAMPLE_SAVED_PLACES`), `src/features/locations/types.ts`.
-- **Expected response:** e.g. `GET /saved-places` → `[{ "destinationId": "library", "name": "Library", "description": "Study spaces · Quiet corners", "locationId": 12 }]`. The service can then match `locationId` to `GET /locations`.
-- **Needs a decision:** saving and unsaving places isn't designed yet (no button for it in Figma).
-- **How to test:** open Saved places with the backend running and check both rows. Run with an empty database (skip `import_osm_locations.py`) and check "No saved places yet".
+- **Done:** the list comes from `GET /api/locations/saved`, the current user's saved buildings. Rows show the building name only; the design's short name and tags ("Library", "Study spaces · Quiet corners") have no backend field.
+- **Saving:** select a building on the Map and press "Save place" (`PUT`/`DELETE /api/locations/saved/{id}`). Figma has no design for this button yet.
+- **How to test:** with nothing saved, check "No saved places yet". Save a building on the Map, open Saved places and check it's listed and opens on the Map. Unsave it and check it's gone.
 - **Figma:** Saved places (67-52)
 
 ### A5. Map and routes
 
-- **Goal:** the Map tab's buildings and routes come from the backend.
-- **Files:** `src/features/map/mapService.ts`, `src/features/map/types.ts`. Backend: `back_end/cats/api/routers/maps/` (no endpoints yet).
-- **Expected responses:** `GET /map` → `CampusMap`, `GET /map/routes/{destinationId}` → `MapRoute` (see `types.ts`; positions are percentages of the map).
-- **Needs a decision:** the design is a drawn, illustrative map ("NOT LIVE GPS"). If the team wants a real map with GPS instead, that is a new feature: it needs `react-native-maps`, a `MapScreen.web.tsx` for the browser, and a location-permission design.
-- **How to test:** open the Map tab, then Saved places → Student union, and check the route changes without stacking two Map screens (press Back once).
-- **Figma:** Map (67-32, 67-498)
+- **Implemented:** real native/browser maps with building markers from `GET /api/locations`, building search, selection and saved-place links.
+- **Files:** `src/features/map/`; setup and limitations are in its `README.md`.
+- **Data:** `make import-osm` imports the checked-in OSM file into PostGIS.
+- **Remaining:** walking routes, entrances and current-location permissions.
+- **How to test:** search for Pearce Hall, select it, then open a saved place and verify its building is centered.
 
 ### A6. Accounts (sign in, create account, profile)
 
@@ -124,7 +121,7 @@ Nothing has been checked on a real iPhone or Android phone yet: the first build 
 
 Known differences from Figma on purpose:
 
-- Saved places rows add the real building name from the backend: "CMU Park Library · Study spaces · Quiet corners" instead of "Study spaces · Quiet corners".
+- Saved places rows show only the real building name (e.g. "CMU Park Library"), not the design's short name and tags.
 - Text fields have a thin border (spec: needed so the field edge is visible).
 - The app uses the system font, not Inter (see C1).
 - Wide screens (768px and up) use a sidebar and wider layouts that aren't in Figma (see C0).

@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ActionRow } from '@/shared/components/ActionRow';
@@ -10,59 +10,54 @@ import { Screen } from '@/shared/components/Screen';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { StatePanel } from '@/shared/components/StatePanel';
-import { ThemedText } from '@/shared/components/ThemedText';
 import { Size, Spacing } from '@/shared/constants/theme';
+import { useIsWideScreen } from '@/shared/hooks/useIsWideScreen';
 import { goBackOr } from '@/shared/navigation';
 
 import { getSavedPlaces } from './locationService';
-import { SavedPlace } from './types';
+import { Location } from './types';
 
 // Figma: "CATS · Saved places" (node 67:52)
 export function SavedPlacesScreen() {
-  const [places, setPlaces] = useState<SavedPlace[]>([]);
+  const isWide = useIsWideScreen();
+  const [places, setPlaces] = useState<Location[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  // Adding 1 to this number makes the effect below run again, which reloads the data.
-  // That is how "Try again" works.
-  const [loadCount, setLoadCount] = useState(0);
-
-  // Load when the screen first appears.
-  useEffect(() => {
-    async function loadPlaces() {
-      try {
-        const data = await getSavedPlaces();
-        setPlaces(data);
-        setStatus('ready');
-      } catch {
-        setStatus('error');
-      }
+  async function loadPlaces() {
+    try {
+      const data = await getSavedPlaces();
+      setPlaces(data);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
     }
+  }
 
-    loadPlaces();
-  }, [loadCount]);
+  // Load every time the screen comes into view, so places saved on the Map show up.
+  useFocusEffect(
+    useCallback(() => {
+      loadPlaces();
+    }, []),
+  );
 
   function retry() {
     setStatus('loading');
-    setLoadCount(loadCount + 1);
+    loadPlaces();
   }
 
-  // Opens the Map tab with this place's route.
-  function openOnMap(destinationId: string) {
-    router.navigate({ pathname: '/map', params: { destination: destinationId } });
+  // Opens the Map tab centered on this building.
+  function openOnMap(locationId: number) {
+    router.navigate({ pathname: '/map', params: { destination: String(locationId) } });
   }
 
   return (
     <Screen hasTabBar>
-      <ScreenHeader
-        title="Saved places"
-        subtitle="Your favorite corners of campus."
-        onBack={() => goBackOr('/home')}
-      />
+      <ScreenHeader title="Saved places" onBack={() => goBackOr('/home')} />
 
       <HeroCard
         variant="gold"
-        eyebrow="YOUR LITTLE CAMPUS SHORTLIST"
         title="Keep the good places close."
+        description="Save places for later"
       />
 
       <View style={styles.list}>
@@ -91,31 +86,17 @@ export function SavedPlacesScreen() {
           />
         )}
 
-        {/* One column on phones, two on wide screens. */}
         {status === 'ready' && (
           <CardGrid>
             {places.map((place) => (
-              <ActionRow
-                key={place.destinationId}
-                title={place.name}
-                // The building's official name comes from the backend (GET /api/locations).
-                subtitle={`${place.location.name} · ${place.description}`}
-                onPress={() => openOnMap(place.destinationId)}
-              />
+              <ActionRow key={place.id} title={place.name} onPress={() => openOnMap(place.id)} />
             ))}
           </CardGrid>
         )}
-
-        {status === 'ready' && places.length > 0 && (
-          <ThemedText type="caption" themeColor="textSecondary">
-            {places.length === 2 ? 'Two sample places' : 'Sample places'}, saved for your
-            walkthrough.
-          </ThemedText>
-        )}
       </View>
-
-      {/* Spec: this button always opens the Map's default route, the Library. */}
-      <Button label="Explore the campus map" onPress={() => openOnMap('library')} />
+      <View style={isWide && styles.buttonWide}>
+        <Button label="Explore the campus map" onPress={() => router.navigate('/map')} />
+      </View>
     </Screen>
   );
 }
@@ -123,5 +104,8 @@ export function SavedPlacesScreen() {
 const styles = StyleSheet.create({
   list: {
     gap: Spacing.md,
+  },
+  buttonWide: {
+    alignSelf: 'flex-start',
   },
 });

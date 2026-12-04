@@ -3,7 +3,7 @@
 export FORCE_COLOR := 1
 
 # Mark checks as fake targets
-.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks application-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck import-osm events-extend seed-schedule clean reset
+.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks app-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck frontend-doctor frontend-fix-deps import-osm events-extend seed-schedule clean reset
 
 # Running `make` with no args also prints help
 .DEFAULT_GOAL := help
@@ -30,11 +30,11 @@ setup-frontend: ## Install frontend packages from the lockfile
 	pnpm --dir front_end install --frozen-lockfile
 
 setup-backend: ## Install backend packages from the lockfile
-	@echo "syncing dependenices for the backend from lockfiles "
+	@echo "syncing dependencies for the backend from lockfiles"
 	uv sync --locked
 
 setup-hooks: ## Use the repo's git hooks (.githooks/)
-	@echo "settings up git hooks"
+	@echo "setting up git hooks"
 	git config core.hooksPath .githooks
 
 ##@ Cleanup
@@ -53,13 +53,12 @@ reset: clean setup-backend setup-frontend ## Delete all caches, then reinstall p
 
 app-up: backend-up ## Start backend, run checks, then start the web app
 	$(MAKE) health
-	$(MAKE) test-backend
 	$(MAKE) status
 	$(MAKE) web-up
 
 web-up: ## Start the frontend in the browser
 	@echo "using pnpm to start the front-end"
-	pnpm web
+	pnpm --dir front_end web
 
 mobile-up: ## Start the Expo dev server for phones/emulators (shows a QR code)
 	@echo "starting Expo for phones and emulators; scan the QR code or press a / i"
@@ -119,7 +118,7 @@ logs: ## Follow the API container's logs
 ##@ Backend checks
 
 test-backend: ## Run backend tests
-	@echo "runnning backend tests..."
+	@echo "running backend tests..."
 	uv run pytest tests/backend
 
 lint: ## Run backend linter (ruff)
@@ -140,9 +139,9 @@ typecheck: ## Run backend type checker (pyright)
 
 validate-backend: ## Run all backend validations
 	@echo "Running backend validations"
-	make format-check
-	make lint
-	make typecheck
+	$(MAKE) format-check
+	$(MAKE) lint
+	$(MAKE) typecheck
 
 ##@ Frontend checks
 
@@ -162,11 +161,19 @@ frontend-typecheck: ## Run frontend type checker (TypeScript)
 	@echo "Running frontend type checks"
 	pnpm --dir front_end typecheck
 
+frontend-doctor: ## Diagnose frontend dependency and config issues (expo-doctor)
+	@echo "Running expo-doctor"
+	cd front_end && pnpm dlx expo-doctor
+
+frontend-fix-deps: ## Update frontend packages to the versions our Expo SDK expects (expo install --fix)
+	@echo "Fixing frontend package versions"
+	pnpm --dir front_end exec expo install --fix
+
 validate-frontend: ## Run all frontend validations
 	@echo "Running frontend validations"
-	make frontend-format-check
-	make frontend-lint
-	make frontend-typecheck
+	$(MAKE) frontend-format-check
+	$(MAKE) frontend-lint
+	$(MAKE) frontend-typecheck
 
 ##@ All checks
 

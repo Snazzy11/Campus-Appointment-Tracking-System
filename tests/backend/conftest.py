@@ -1,6 +1,6 @@
-"""Database fixtures for the event tests.
+"""Postgres fixtures shared by the backend tests (events, saved locations).
 
-These tests need Postgres, since the code uses JSONB and ON CONFLICT. They run in a
+These tests need Postgres, since the code uses JSONB, ON CONFLICT and PostGIS. They run in a
 separate database so dev data is safe: `TEST_DATABASE_URL` if it's set, otherwise the dev
 database's URL pointed at `cats_test`, which is created the first time. If Postgres isn't
 running the tests are skipped; `make db-up` starts it.
@@ -16,14 +16,26 @@ os.environ.setdefault(
 )
 
 from cats.database.database import Base
-from cats.database.models import EventOccurrence, EventSeries, User
+from cats.database.models import (
+    EventOccurrence,
+    EventSeries,
+    Location,
+    SavedLocation,
+    User,
+)
 from cats.settings import settings
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-TABLES = [User.__table__, EventSeries.__table__, EventOccurrence.__table__]
+TABLES = [
+    User.__table__,
+    EventSeries.__table__,
+    EventOccurrence.__table__,
+    Location.__table__,
+    SavedLocation.__table__,
+]
 
 
 def _ensure_database(url_text: str) -> None:
@@ -51,10 +63,11 @@ def engine() -> Iterator[Engine]:
         if not explicit:
             _ensure_database(url_text)
         test_engine = create_engine(url_text)
-        with test_engine.connect():
-            pass
+        # Location.position is a PostGIS column; a fresh test database doesn't have PostGIS yet.
+        with test_engine.begin() as connection:
+            connection.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
     except OperationalError as error:
-        pytest.skip(f"Postgres is not reachable for the event tests: {error}")
+        pytest.skip(f"Postgres is not reachable for the backend tests: {error}")
     Base.metadata.drop_all(test_engine, tables=TABLES)
     Base.metadata.create_all(test_engine, tables=TABLES)
     yield test_engine

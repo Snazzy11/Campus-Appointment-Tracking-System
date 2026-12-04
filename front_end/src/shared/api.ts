@@ -48,3 +48,13 @@ export async function postFormToApi(path: string, form: FormData) {
 
   return body;
 }
+
+// Sends a request that changes data (e.g. PUT or DELETE) and has no response body.
+// Example: await sendToApi('PUT', '/api/locations/saved/12')
+export async function sendToApi(method: 'PUT' | 'DELETE', path: string) {
+  const response = await fetch(API_URL + path, { method });
+
+  if (!response.ok) {
+    throw new Error(method + ' ' + path + ' failed with status ' + response.status);
+  }
+}

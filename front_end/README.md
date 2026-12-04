@@ -4,7 +4,7 @@ An [Expo](https://docs.expo.dev) app written in React Native + TypeScript.
 We are using expo so the app is portable between browsers, iOS, Android.
 We're on **Expo SDK 58** (React 19.3, React Native 0.88, Expo Router 58; see `expo` in `package.json`). Expo changes a lot between SDK versions, so use the [SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/) rather than the "latest" docs or older tutorials. `AGENTS.md` in the repo root contains Expo's guidance for AI coding tools, and this README follows it.
 
-> **SDK upgrades go on their own branch.** Run `pnpm exec expo install expo@<version>`, then `pnpm exec expo install --fix` and `pnpm dlx expo-doctor`, and fix anything `make validate-frontend` reports. Changing the SDK means everyone needs a matching Expo Go (see [Which device can I use?](#which-device-can-i-use)), so tell the team before merging.
+> **SDK upgrades go on their own branch.** Run `pnpm exec expo install expo@<version>`, then `make frontend-fix-deps` and `make frontend-doctor`, and fix anything `make validate-frontend` reports. Changing the SDK means everyone needs a matching Expo Go (see [Which device can I use?](#which-device-can-i-use)), so tell the team before merging.
 
 We use [EAS](https://docs.expo.dev/eas/) to build and distribute the app. Because the App Store's Expo Go stops at SDK 54, iPhones run the app through TestFlight, which needs an Apple Developer Program membership (the team can get funding for one).
 
@@ -145,7 +145,7 @@ API key (only if it's revoked): an Admin creates one in App Store Connect → Us
 
 Before committing, run `make frontend-format` and then `make validate-frontend`. (`make validate` checks backend and frontend together.)
 The same commands work as `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm validate` from inside `front_end/`.
-After changing packages or `app.json`, also run `pnpm dlx expo-doctor` from `front_end/` (it should report `20/20 checks passed`). If it says packages are out of date, fix them with `pnpm exec expo install --fix`.
+After changing packages or `app.json`, also run `make frontend-doctor` (it should report `20/20 checks passed`). If it says packages are out of date, fix them with `make frontend-fix-deps`.
 Settings live in `.prettierrc.json` (formatting) and `eslint.config.js` (lint rules).
 
 ## Where things go
@@ -191,7 +191,7 @@ The design these screens come from is in Figma; the spec and tokens are in `data
 
 Every screen gets its data by calling a function in its feature's `<feature>Service.ts`. Screens never know whether that data came from the backend.
 
-- **Real:** `locationService.ts` calls `GET /locations`. Saved places uses it to look up the real buildings.
+- **Real:** `locationService.ts` calls `GET /api/locations` (every building) and `GET /api/locations/saved` (the current user's saved buildings); `savePlace`/`unsavePlace` send `PUT`/`DELETE /api/locations/saved/{id}` from the Map.
 - **Fake:** every other service returns sample data from the design, because the backend has no endpoint for it yet. Each of those files says so in a comment at the top. They call `simulateRequest()` from `shared/fakeBackend.ts`, which waits a moment like a real request.
 - **To see every error state:** set `SIMULATE_FAKE_BACKEND_ERRORS = true` in `shared/fakeBackend.ts` (set it back before committing). To see Saved places' error state, stop the backend.
 - **To connect a feature to the backend:** change only its service file to use `getFromApi(...)`, and make `types.ts` match the Pydantic model. See `FRONTEND_TASKS.md`.
@@ -200,9 +200,9 @@ Every screen gets its data by calling a function in its feature's `<feature>Serv
 
 1. You open `/saved-places`, so Expo Router renders `src/app/(tabs)/saved-places.tsx`, which just shows `SavedPlacesScreen`.
 2. `SavedPlacesScreen` runs `useEffect`, which calls `getSavedPlaces()` when the page first appears.
-3. `getSavedPlaces()` (`locationService.ts`) calls `getLocations()`, which calls `getFromApi('/locations')` (`shared/api.ts`).
-4. That sends `GET http://localhost:8000/locations` (on a phone, `http://<your computer's address>:8000/locations`) to FastAPI (`back_end/cats/api/routers/locations/locations.py`).
-5. `getSavedPlaces()` picks out the saved buildings ("CMU Park Library", "Bovee University Center") by name. The screen saves the result with `setPlaces(...)`, sets `status` to `'ready'`, and re-draws.
+3. `getSavedPlaces()` (`locationService.ts`) calls `getFromApi('/api/locations/saved')` (`shared/api.ts`).
+4. That sends `GET http://localhost:8000/api/locations/saved` (on a phone, `http://<your computer's address>:8000/api/locations/saved`) to FastAPI (`back_end/cats/api/routers/locations/saved_locations.py`), which returns the current user's saved buildings.
+5. The screen saves the result with `setPlaces(...)`, sets `status` to `'ready'`, and re-draws.
 6. If the request fails, `status` becomes `'error'` and the screen shows a "Try again" button. Pressing it adds 1 to `loadCount`, which makes the `useEffect` run again.
 
 ## Adding a new feature (example: "events")
