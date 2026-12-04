@@ -2,7 +2,7 @@ import { router, type Href } from 'expo-router';
 
 // Goes back to the previous screen. If there is no previous screen (for example, someone
 // opened this page directly from a link in the browser), goes to `fallback` instead.
-export function goBackOr(fallback: Href) {
+export function goBackOr(fallback: Href = '/home') {
   if (router.canGoBack()) {
     router.back();
   } else {

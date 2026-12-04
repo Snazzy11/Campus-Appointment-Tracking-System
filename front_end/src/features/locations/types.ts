@@ -6,15 +6,3 @@ export type Location = {
   latitude: number;
   longitude: number;
 };
-
-// A place the student saved, shown on the Saved places screen.
-export type SavedPlace = {
-  // Database location ID used to select the building on the Map tab.
-  destinationId: string;
-  // Short name from the design, e.g. "Library".
-  name: string;
-  // e.g. "Study spaces · Quiet corners"
-  description: string;
-  // The real building from GET /api/locations, e.g. "CMU Park Library".
-  location: Location;
-};
