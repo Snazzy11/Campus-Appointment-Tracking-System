@@ -127,13 +127,13 @@ export function OrganizationDetailScreen() {
 
           <View style={styles.buttons}>
             {/* Spec: hide the route button when there is no meetup to go to. */}
-            {organization.nextMeetup && (
+            {organization.nextMeetup?.locationId != null && (
               <Button
                 label="Find the student union"
                 onPress={() =>
                   router.navigate({
                     pathname: '/map',
-                    params: { destination: organization.nextMeetup?.destinationId },
+                    params: { destination: String(organization.nextMeetup?.locationId) },
                   })
                 }
               />

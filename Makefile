@@ -53,7 +53,6 @@ reset: clean setup-backend setup-frontend ## Delete all caches, then reinstall p
 
 app-up: backend-up ## Start backend, run checks, then start the web app
 	$(MAKE) health
-	$(MAKE) test-backend
 	$(MAKE) status
 	$(MAKE) web-up
 

@@ -2,6 +2,7 @@
 // organizations endpoint. Screens call these functions exactly as they will call the real ones,
 // so only this file needs to change. See FRONTEND_TASKS.md.
 
+import { getLocations } from '@/features/locations/locationService';
 import { simulateRequest } from '@/shared/fakeBackend';
 
 import { Meetup, Organization } from './types';
@@ -12,8 +13,11 @@ const SAMPLE_MEETUP: Meetup = {
   date: '2026-11-19',
   startTime: '18:00',
   location: 'Demo campus · Student union',
-  destinationId: 'student-union',
+  locationId: null, // filled in by sampleOrganizations()
 };
+
+// shortcut: the sample meetup finds its building by name; the real endpoint should return its location ID.
+const SAMPLE_MEETUP_BUILDING = 'Bovee University Center';
 
 const SAMPLE_ORGANIZATIONS: Organization[] = [
   {
@@ -54,13 +58,26 @@ const SAMPLE_ORGANIZATIONS: Organization[] = [
   },
 ];
 
-export async function getOrganizations(): Promise<Organization[]> {
+// The sample organizations, with the meetup building's real database ID.
+async function sampleOrganizations(): Promise<Organization[]> {
   await simulateRequest();
-  return SAMPLE_ORGANIZATIONS;
+  // If the buildings can't load, clubs still show; only the Map button is hidden.
+  const locations = await getLocations().catch(() => []);
+  const locationId =
+    locations.find((location) => location.name === SAMPLE_MEETUP_BUILDING)?.id ?? null;
+  return SAMPLE_ORGANIZATIONS.map((organization) =>
+    organization.nextMeetup
+      ? { ...organization, nextMeetup: { ...organization.nextMeetup, locationId } }
+      : organization,
+  );
+}
+
+export async function getOrganizations(): Promise<Organization[]> {
+  return await sampleOrganizations();
 }
 
 // Returns one organization, or null if there is none with that id.
 export async function getOrganization(id: string): Promise<Organization | null> {
-  await simulateRequest();
-  return SAMPLE_ORGANIZATIONS.find((organization) => organization.id === id) ?? null;
+  const organizations = await sampleOrganizations();
+  return organizations.find((organization) => organization.id === id) ?? null;
 }
