@@ -73,11 +73,10 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
 
 ### A4. Saved places
 
-- **Goal:** saved places come from the student's account instead of a fixed list. The buildings already come from the real `GET /locations`.
-- **Files:** `src/features/locations/locationService.ts` (replace `SAMPLE_SAVED_PLACES`), `src/features/locations/types.ts`.
-- **Expected response:** e.g. `GET /saved-places` → `[{ "destinationId": "library", "name": "Library", "description": "Study spaces · Quiet corners", "locationId": 12 }]`. The service can then match `locationId` to `GET /locations`.
+- **Done:** the list comes from `GET /api/locations/saved`, the current user's saved buildings. Rows show the building name only; the design's short name and tags ("Library", "Study spaces · Quiet corners") have no backend field.
+- **Left:** there is no endpoint to save or unsave a place, so the list is empty until rows are added to `saved_locations` by hand.
 - **Needs a decision:** saving and unsaving places isn't designed yet (no button for it in Figma).
-- **How to test:** open Saved places with the backend running and check both rows. Run with an empty database (skip `import_osm_locations.py`) and check "No saved places yet".
+- **How to test:** with the backend running and no saved rows, check "No saved places yet". Insert a row into `saved_locations` for the default user and check it shows up and opens on the Map.
 - **Figma:** Saved places (67-52)
 
 ### A5. Map and routes
@@ -123,7 +122,7 @@ Nothing has been checked on a real iPhone or Android phone yet: the first build 
 
 Known differences from Figma on purpose:
 
-- Saved places rows add the real building name from the backend: "CMU Park Library · Study spaces · Quiet corners" instead of "Study spaces · Quiet corners".
+- Saved places rows show only the real building name (e.g. "CMU Park Library"), not the design's short name and tags.
 - Text fields have a thin border (spec: needed so the field edge is visible).
 - The app uses the system font, not Inter (see C1).
 - Wide screens (768px and up) use a sidebar and wider layouts that aren't in Figma (see C0).

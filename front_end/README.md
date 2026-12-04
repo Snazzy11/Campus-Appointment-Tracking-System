@@ -191,7 +191,7 @@ The design these screens come from is in Figma; the spec and tokens are in `data
 
 Every screen gets its data by calling a function in its feature's `<feature>Service.ts`. Screens never know whether that data came from the backend.
 
-- **Real:** `locationService.ts` calls `GET /locations`. Saved places uses it to look up the real buildings.
+- **Real:** `locationService.ts` calls `GET /api/locations` (every building) and `GET /api/locations/saved` (the current user's saved buildings).
 - **Fake:** every other service returns sample data from the design, because the backend has no endpoint for it yet. Each of those files says so in a comment at the top. They call `simulateRequest()` from `shared/fakeBackend.ts`, which waits a moment like a real request.
 - **To see every error state:** set `SIMULATE_FAKE_BACKEND_ERRORS = true` in `shared/fakeBackend.ts` (set it back before committing). To see Saved places' error state, stop the backend.
 - **To connect a feature to the backend:** change only its service file to use `getFromApi(...)`, and make `types.ts` match the Pydantic model. See `FRONTEND_TASKS.md`.
@@ -200,9 +200,9 @@ Every screen gets its data by calling a function in its feature's `<feature>Serv
 
 1. You open `/saved-places`, so Expo Router renders `src/app/(tabs)/saved-places.tsx`, which just shows `SavedPlacesScreen`.
 2. `SavedPlacesScreen` runs `useEffect`, which calls `getSavedPlaces()` when the page first appears.
-3. `getSavedPlaces()` (`locationService.ts`) calls `getLocations()`, which calls `getFromApi('/locations')` (`shared/api.ts`).
-4. That sends `GET http://localhost:8000/locations` (on a phone, `http://<your computer's address>:8000/locations`) to FastAPI (`back_end/cats/api/routers/locations/locations.py`).
-5. `getSavedPlaces()` picks out the saved buildings ("CMU Park Library", "Bovee University Center") by name. The screen saves the result with `setPlaces(...)`, sets `status` to `'ready'`, and re-draws.
+3. `getSavedPlaces()` (`locationService.ts`) calls `getFromApi('/api/locations/saved')` (`shared/api.ts`).
+4. That sends `GET http://localhost:8000/api/locations/saved` (on a phone, `http://<your computer's address>:8000/api/locations/saved`) to FastAPI (`back_end/cats/api/routers/locations/saved_locations.py`), which returns the current user's saved buildings.
+5. The screen saves the result with `setPlaces(...)`, sets `status` to `'ready'`, and re-draws.
 6. If the request fails, `status` becomes `'error'` and the screen shows a "Try again" button. Pressing it adds 1 to `loadCount`, which makes the `useEffect` run again.
 
 ## Adding a new feature (example: "events")

@@ -1,5 +1,7 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility, but ensure a good web experience too.
 
+See contents of ./agents for more important files.
+
 ## Expo has changed; do not trust training data
 
 Expo ships breaking changes every SDK release, including APIs. **We're on Expo SDK 58.** Before writing any code that touches an Expo, EAS, or React Native API, check the SDK 58 docs at https://docs.expo.dev/versions/v58.0.0/ . For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
