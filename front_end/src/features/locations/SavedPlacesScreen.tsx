@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ActionRow } from '@/shared/components/ActionRow';
@@ -23,28 +23,26 @@ export function SavedPlacesScreen() {
   const [places, setPlaces] = useState<Location[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  // Adding 1 to this number makes the effect below run again, which reloads the data.
-  // That is how "Try again" works.
-  const [loadCount, setLoadCount] = useState(0);
-
-  // Load when the screen first appears.
-  useEffect(() => {
-    async function loadPlaces() {
-      try {
-        const data = await getSavedPlaces();
-        setPlaces(data);
-        setStatus('ready');
-      } catch {
-        setStatus('error');
-      }
+  async function loadPlaces() {
+    try {
+      const data = await getSavedPlaces();
+      setPlaces(data);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
     }
+  }
 
-    loadPlaces();
-  }, [loadCount]);
+  // Load every time the screen comes into view, so places saved on the Map show up.
+  useFocusEffect(
+    useCallback(() => {
+      loadPlaces();
+    }, []),
+  );
 
   function retry() {
     setStatus('loading');
-    setLoadCount(loadCount + 1);
+    loadPlaces();
   }
 
   // Opens the Map tab centered on this building.

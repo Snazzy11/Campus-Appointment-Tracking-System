@@ -74,9 +74,8 @@ Note: our backend's Pydantic models usually use `snake_case` field names (`start
 ### A4. Saved places
 
 - **Done:** the list comes from `GET /api/locations/saved`, the current user's saved buildings. Rows show the building name only; the design's short name and tags ("Library", "Study spaces · Quiet corners") have no backend field.
-- **Left:** there is no endpoint to save or unsave a place, so the list is empty until rows are added to `saved_locations` by hand.
-- **Needs a decision:** saving and unsaving places isn't designed yet (no button for it in Figma).
-- **How to test:** with the backend running and no saved rows, check "No saved places yet". Insert a row into `saved_locations` for the default user and check it shows up and opens on the Map.
+- **Saving:** select a building on the Map and press "Save place" (`PUT`/`DELETE /api/locations/saved/{id}`). Figma has no design for this button yet.
+- **How to test:** with nothing saved, check "No saved places yet". Save a building on the Map, open Saved places and check it's listed and opens on the Map. Unsave it and check it's gone.
 - **Figma:** Saved places (67-52)
 
 ### A5. Map and routes

@@ -191,7 +191,7 @@ The design these screens come from is in Figma; the spec and tokens are in `data
 
 Every screen gets its data by calling a function in its feature's `<feature>Service.ts`. Screens never know whether that data came from the backend.
 
-- **Real:** `locationService.ts` calls `GET /api/locations` (every building) and `GET /api/locations/saved` (the current user's saved buildings).
+- **Real:** `locationService.ts` calls `GET /api/locations` (every building) and `GET /api/locations/saved` (the current user's saved buildings); `savePlace`/`unsavePlace` send `PUT`/`DELETE /api/locations/saved/{id}` from the Map.
 - **Fake:** every other service returns sample data from the design, because the backend has no endpoint for it yet. Each of those files says so in a comment at the top. They call `simulateRequest()` from `shared/fakeBackend.ts`, which waits a moment like a real request.
 - **To see every error state:** set `SIMULATE_FAKE_BACKEND_ERRORS = true` in `shared/fakeBackend.ts` (set it back before committing). To see Saved places' error state, stop the backend.
 - **To connect a feature to the backend:** change only its service file to use `getFromApi(...)`, and make `types.ts` match the Pydantic model. See `FRONTEND_TASKS.md`.

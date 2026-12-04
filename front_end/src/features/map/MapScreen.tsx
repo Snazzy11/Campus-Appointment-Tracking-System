@@ -2,6 +2,7 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { getSavedPlaces, savePlace, unsavePlace } from '@/features/locations/locationService';
 import type { Location } from '@/features/locations/types';
 import { ActionRow } from '@/shared/components/ActionRow';
 import { Button } from '@/shared/components/Button';
@@ -23,6 +24,8 @@ export function MapScreen() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [saveFailed, setSaveFailed] = useState(false);
   const isWide = useIsWideScreen();
 
   useEffect(() => {
@@ -41,9 +44,31 @@ export function MapScreen() {
     };
   }, [attempt]);
 
+  // Ensure if saved request fails the map still works
+  useEffect(() => {
+    getSavedPlaces()
+      .then((places) => setSavedIds(places.map((place) => place.id)))
+      .catch(() => {});
+  }, []);
+
   const selectBuilding = useCallback((id: number) => {
+    setSaveFailed(false);
     router.setParams({ destination: String(id) });
   }, []);
+
+  // Updates the button right away, and puts it back if the request fails.
+  async function toggleSaved(id: number) {
+    const wasSaved = savedIds.includes(id);
+    const without = (ids: number[]) => ids.filter((savedId) => savedId !== id);
+    setSaveFailed(false);
+    setSavedIds((ids) => (wasSaved ? without(ids) : [...ids, id]));
+    try {
+      await (wasSaved ? unsavePlace(id) : savePlace(id));
+    } catch {
+      setSavedIds((ids) => (wasSaved ? [...ids, id] : without(ids)));
+      setSaveFailed(true);
+    }
+  }
 
   // Keep older saved-place URLs working while new links use database IDs.
   const legacyName =
@@ -107,6 +132,16 @@ export function MapScreen() {
                 <ThemedText type="caption">
                   Selected building. Its marker is centered on the map.
                 </ThemedText>
+                <Button
+                  label={savedIds.includes(selected.id) ? 'Saved · Tap to remove' : 'Save place'}
+                  variant="secondary"
+                  onPress={() => toggleSaved(selected.id)}
+                />
+                {saveFailed && (
+                  <ThemedText type="caption" themeColor="danger">
+                    Couldn’t update your saved places. Try again.
+                  </ThemedText>
+                )}
               </DetailCard>
             ) : destination ? (
               <StatePanel
