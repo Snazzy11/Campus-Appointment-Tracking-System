@@ -2,10 +2,12 @@
 // (for now the default user from the root .env; see back_end/cats/users/service.py).
 // `make seed-schedule` fills the database with a sample schedule.
 
-import { getFromApi } from '@/shared/api';
+import * as DocumentPicker from 'expo-document-picker';
+
+import { getFromApi, postFormToApi } from '@/shared/api';
 import { addDays, parseDate, toIsoDate, toTime } from '@/shared/dates';
 
-import { EventResponse, ScheduleEvent, ScheduleWeek } from './types';
+import { EventResponse, ScheduleEvent, ScheduleImportResponse, ScheduleWeek } from './types';
 
 // The week that starts on `weekStartDate` (a Monday, "YYYY-MM-DD"), in local time.
 export async function getScheduleWeek(weekStartDate: string): Promise<ScheduleWeek> {
@@ -35,4 +37,26 @@ function toScheduleEvent(event: EventResponse): ScheduleEvent {
     location: event.location ?? '',
     detail: typeof instructor === 'string' ? instructor : '',
   };
+}
+
+// Asks the student for their Course Schedule PDF and adds its classes to their calendar.
+// Returns null if they closed the picker without choosing a file.
+export async function uploadSchedule(): Promise<ScheduleImportResponse | null> {
+  const picked = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
+  if (picked.canceled) return null;
+  const asset = picked.assets[0];
+
+  const form = new FormData();
+  if (asset.file) {
+    // Web gives us a real File.
+    form.append('file', asset.file);
+  } else {
+    // React Native uploads a file from its uri when given this shape instead of a Blob.
+    form.append('file', {
+      uri: asset.uri,
+      name: asset.name,
+      type: asset.mimeType ?? 'application/pdf',
+    } as unknown as Blob);
+  }
+  return await postFormToApi('/api/events/import', form);
 }

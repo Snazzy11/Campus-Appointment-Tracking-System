@@ -19,3 +19,11 @@ class EventOut(BaseModel):
     status: str
     is_recurring: bool
     details: dict[str, Any]  # see cats.events.details
+
+
+class ScheduleImportOut(BaseModel):
+    """Titles of the classes in an uploaded schedule, by what happened to them."""
+
+    added: list[str]
+    already_added: list[str]
+    no_meeting_times: list[str]  # online asynchronous classes
