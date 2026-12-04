@@ -1,8 +1,9 @@
 # Campus building map
 
 The Map tab reads building names and coordinates from `GET /api/locations`.
-The existing OSM importer stores building centroids as PostGIS points; this
-feature reuses that table and API without adding a migration.
+The existing OSM importer stores building centroids as PostGIS points. Saved
+places (`saved_locations`) reference these rows by ID, so the importer must keep
+IDs stable (it does: it skips names that already exist).
 
 ## Local setup
 

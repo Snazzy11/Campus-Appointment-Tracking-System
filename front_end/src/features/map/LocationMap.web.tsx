@@ -38,8 +38,9 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
         });
         map.current = instance;
         instance.addControl(new lib.NavigationControl({ showCompass: false }), 'top-right');
+        // After the style loads, errors are single tiles (e.g. a brief network drop), not a dead map.
         instance.on('error', () => {
-          if (!disposed) setFailed(true);
+          if (!disposed && !instance?.isStyleLoaded()) setFailed(true);
         });
         instance.on('load', () => {
           if (!disposed) setReady(true);
