@@ -10,9 +10,19 @@ from cats.database.models.location import Location
 
 router = APIRouter(tags=["Locations"])
 
+LOCATION_COLUMNS = (
+    Location.id,
+    Location.name,
+    func.ST_X(Location.position).label("longitude"),
+    func.ST_Y(Location.position).label("latitude"),
+    # 6 decimal or about 10cm
+    func.ST_AsGeoJSON(Location.outline, 6).cast(JSONB).label("outline"),
+)
+
 
 class Outline(BaseModel):
-    """A GeoJSON MultiPolygon: polygons -> rings (first is the outside) -> [lon, lat]."""
+    """A GeoJSON MultiPolygon
+    The data looks like polygons -> rings (first is the outside) -> [lon, lat]"""
 
     type: Literal["MultiPolygon"]
     coordinates: list[list[list[list[float]]]]
@@ -24,17 +34,6 @@ class LocationOut(BaseModel):
     longitude: float
     latitude: float
     outline: Outline | None
-
-
-# Shared with saved_locations.py so both endpoints return the same shape.
-LOCATION_COLUMNS = (
-    Location.id,
-    Location.name,
-    func.ST_X(Location.position).label("longitude"),
-    func.ST_Y(Location.position).label("latitude"),
-    # 6 decimal places is about 10 cm, plenty for a building outline.
-    func.ST_AsGeoJSON(Location.outline, 6).cast(JSONB).label("outline"),
-)
 
 
 @router.get("/locations", response_model=list[LocationOut])
