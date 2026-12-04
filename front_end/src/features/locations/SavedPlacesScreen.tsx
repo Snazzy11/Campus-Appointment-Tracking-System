@@ -46,8 +46,8 @@ export function SavedPlacesScreen() {
   }
 
   // Opens the Map tab centered on this building.
-  function openOnMap(destinationId: string) {
-    router.navigate({ pathname: '/map', params: { destination: destinationId } });
+  function openOnMap(locationId: number) {
+    router.navigate({ pathname: '/map', params: { destination: String(locationId) } });
   }
 
   return (
@@ -89,17 +89,13 @@ export function SavedPlacesScreen() {
         {status === 'ready' && (
           <CardGrid>
             {places.map((place) => (
-              <ActionRow
-                key={place.id}
-                title={place.name}
-                onPress={() => openOnMap(String(place.id))}
-              />
+              <ActionRow key={place.id} title={place.name} onPress={() => openOnMap(place.id)} />
             ))}
           </CardGrid>
         )}
       </View>
       <View style={isWide && styles.buttonWide}>
-        <Button label="Explore the campus map" onPress={() => openOnMap('library')} />
+        <Button label="Explore the campus map" onPress={() => router.navigate('/map')} />
       </View>
     </Screen>
   );

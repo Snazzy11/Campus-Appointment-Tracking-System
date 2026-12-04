@@ -70,16 +70,7 @@ export function MapScreen() {
     }
   }
 
-  // Keep older saved-place URLs working while new links use database IDs.
-  const legacyName =
-    destination === 'library'
-      ? 'CMU Park Library'
-      : destination === 'student-union'
-        ? 'Bovee University Center'
-        : undefined;
-  const selected = buildings.find(
-    (building) => String(building.id) === destination || building.name === legacyName,
-  );
+  const selected = buildings.find((building) => String(building.id) === destination);
   const matches = buildings.filter((building) =>
     building.name.toLowerCase().includes(search.trim().toLowerCase()),
   );

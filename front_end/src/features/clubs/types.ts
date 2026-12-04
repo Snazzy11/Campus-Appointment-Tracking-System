@@ -9,8 +9,9 @@ export type Meetup = {
   date: string; // "YYYY-MM-DD"
   startTime: string; // "HH:MM", 24-hour
   location: string;
-  // Which Map destination the "Find the student union" button opens, e.g. "student-union".
-  destinationId: string;
+  // Database ID of the building the "Find the student union" button opens on the Map.
+  // null if the building isn't in the database.
+  locationId: number | null;
 };
 
 export type Organization = {
