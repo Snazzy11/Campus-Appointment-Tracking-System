@@ -10,7 +10,7 @@ import { ThemedText } from './ThemedText';
 type ActionRowProps = {
   title: string;
   subtitle?: string;
-  onPress: () => void;
+  onPress?: () => void;
   // Optional small number badge at the start, like "01" on Home.
   leadingLabel?: string;
   // Optional custom element at the start instead of the number badge (e.g. an organization's initials).

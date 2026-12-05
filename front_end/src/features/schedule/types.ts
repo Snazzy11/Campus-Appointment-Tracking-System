@@ -18,6 +18,7 @@ export type ScheduleEvent = {
   location: string; // "" when there is none
   // Short text before the location, e.g. the instructor's name. "" when there is none.
   detail: string;
+  person?: string; // optional, for appointments
 };
 
 export type ScheduleWeek = {

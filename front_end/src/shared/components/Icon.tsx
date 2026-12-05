@@ -22,6 +22,7 @@ const ICONS = {
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   north: { ios: 'arrow.up', android: 'north', web: 'north' },
   upload: { ios: 'square.and.arrow.up', android: 'upload', web: 'upload' },
+  trash: { ios: 'trash', android: 'delete', web: 'delete' },
 } satisfies Record<string, PlatformIconNames>;
 
 export type IconName = keyof typeof ICONS;

@@ -28,64 +28,86 @@ type ScheduleEventCardProps = {
   event: ScheduleEvent;
   // Leave out for cards that don't open anything (none do yet).
   onPress?: () => void;
+  onDetails?: () => void;
+  onDelete?: () => void;
 };
 
 // One event in the Schedule list.
-export function ScheduleEventCard({ event, onPress }: ScheduleEventCardProps) {
+export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: ScheduleEventCardProps) {
   const theme = useTheme();
   const accentColor = theme[ACCENT_COLORS[event.type]];
   const isSystem = event.type === 'system';
 
-  const eyebrow = formatTimeRange(event.startTime, event.endTime);
-  const subtitle = [isSystem ? 'Added by CATS' : event.detail, event.location]
-    .filter((part) => part !== '')
-    .join(' · ');
-
-  const content = (
-    <>
-      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
-      <View style={styles.textColumn}>
-        <ThemedText type="eyebrow" style={{ color: accentColor }}>
-          {eyebrow}
-        </ThemedText>
-        <ThemedText type="rowTitle">{event.title}</ThemedText>
-        {(subtitle !== '' || onPress) && (
-          <View style={styles.subtitleRow}>
-            <ThemedText type="caption" themeColor="textSecondary">
-              {subtitle}
-            </ThemedText>
-            {onPress && (
-              <Icon name="arrowRight" color={theme.textSecondary} size={Size.iconSmall} />
-            )}
-          </View>
-        )}
-      </View>
-    </>
-  );
-
-  const cardStyle = [styles.card, { backgroundColor: theme.backgroundElement }];
-
-  if (!onPress) {
-    return (
-      <View
-        style={cardStyle}
-        accessible
-        accessibilityLabel={`${eyebrow}. ${event.title}. ${subtitle}`}
-      >
-        {content}
-      </View>
-    );
-  }
-
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${eyebrow}. ${event.title}. ${subtitle}`}
-      style={({ pressed }) => [cardStyle, pressed && { opacity: Opacity.pressed }]}
-    >
-      {content}
-    </Pressable>
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+      {/* Colored line on the left */}
+      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
+
+      {/* Appointment information */}
+      <Pressable style={styles.textColumn} onPress={onPress} disabled={!onPress}>
+        <ThemedText type="rowTitle">{event.title}</ThemedText>
+
+        <ThemedText type="supporting" themeColor="textSecondary">
+          {formatTimeRange(event.startTime, event.endTime)}
+        </ThemedText>
+
+        <View style={styles.subtitleRow}>
+          <ThemedText type="supporting" themeColor="textSecondary">
+            {[isSystem ? 'Added by CATS' : event.detail, event.location]
+              .filter(Boolean)
+              .join(' · ')}
+          </ThemedText>
+        </View>
+      </Pressable>
+
+      {/* Details and Delete buttons */}
+      {!isSystem && (onDetails || onDelete) && (
+        <View style={styles.actions}>
+          {/* Details button */}
+          {onDetails && (
+            <Pressable
+              onPress={onDetails}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.detailsButton,
+                {
+                  backgroundColor: theme.primary,
+                  opacity: pressed ? Opacity.pressed : Opacity.default,
+                },
+              ]}
+            >
+              <ThemedText type="button" themeColor="onPrimary">
+                Details
+              </ThemedText>
+            </Pressable>
+          )}
+
+          {/* Trash can button */}
+          {onDelete && (
+            <Pressable
+              onPress={onDelete}
+              accessibilityRole="button"
+              accessibilityLabel="Delete appointment"
+              style={styles.deleteButton}
+            >
+              <Icon name="trash" color={theme.danger} size={Size.icon} />
+            </Pressable>
+          )}
+        </View>
+      )}
+
+      {/* Arrow for existing clickable cards */}
+      {onPress && !onDetails && !onDelete && (
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${event.title}`}
+          style={styles.deleteButton}
+        >
+          <Icon name="arrowRight" color={theme.primary} />
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -99,7 +121,7 @@ const styles = StyleSheet.create({
   },
   accentLine: {
     width: BorderWidth.eventAccent,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   textColumn: {
     flex: 1,
@@ -110,5 +132,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+
+  detailsButton: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: Size.touchTargetMin,
+  },
+
+  deleteButton: {
+    minWidth: Size.touchTargetMin,
+    minHeight: Size.touchTargetMin,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
