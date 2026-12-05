@@ -1,6 +1,6 @@
 # Campus building map
 
-The Map tab reads building names and coordinates from `GET /api/locations`.
+The Map tab reads building names, coordinates and outlines from `GET /api/locations`.
 The existing OSM importer stores building centroids as PostGIS points. Saved
 places (`saved_locations`) reference these rows by ID, so the importer must keep
 IDs stable (it does: it skips names that already exist).
@@ -19,8 +19,9 @@ Open the Map tab. Search for a building or tap a marker to select it.
 Saved places link to the same database building IDs. An empty database shows
 an empty state; a failed API request shows a retry button.
 
-The checked-in `data/greater_cmu_area.osm` currently imports 68 named locations.
-The importer skips existing names, so re-running it does not refresh coordinates.
+The checked-in `data/greater_cmu_area.osm` currently imports 68 named locations,
+67 of them with an outline (footprint). Re-running the importer adds new buildings
+and fills in missing outlines, but never changes existing coordinates or IDs.
 These are building centers, not entrances; unnamed buildings and duplicate
 names may be omitted by the current importer.
 
@@ -39,6 +40,9 @@ Native maps can be tried in Expo Go. Standalone Android builds need Google Maps
 configuration; follow the [Expo map setup](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/).
 Native device rendering has not yet been verified for this integration.
 
-Walking routes, entrance geometry and current-location permissions are separate
-follow-up work. Selecting a building currently centers the map; it does not
-calculate directions.
+Outlines are drawn on both maps; the selected building is filled darker, and
+tapping an outline selects its building.
+
+Walking routes, entrances and current-location permissions are follow-up work;
+the plan is in [`docs/campus-routing-plan.md`](../../../../docs/campus-routing-plan.md).
+Selecting a building currently centers the map; it does not calculate directions.

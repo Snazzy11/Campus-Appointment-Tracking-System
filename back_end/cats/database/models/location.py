@@ -21,3 +21,13 @@ class Location(Base):
         ),
         nullable=True,
     )
+
+    # The building's entire footprint
+    outline = mapped_column(
+        Geometry(
+            geometry_type="MULTIPOLYGON",
+            srid=GEO_SRID,
+            spatial_index=True,
+        ),
+        nullable=True,
+    )

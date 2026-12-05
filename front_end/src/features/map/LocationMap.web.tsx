@@ -43,7 +43,50 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
           if (!disposed && !instance?.isStyleLoaded()) setFailed(true);
         });
         instance.on('load', () => {
-          if (!disposed) setReady(true);
+          if (disposed || !instance) return;
+          instance.addSource('buildings', {
+            type: 'geojson',
+            data: {
+              type: 'FeatureCollection',
+              features: buildings.flatMap((building) =>
+                building.outline
+                  ? [
+                      {
+                        type: 'Feature',
+                        properties: { id: building.id },
+                        geometry: building.outline,
+                      },
+                    ]
+                  : [],
+              ),
+            },
+          });
+          const fill = { 'fill-color': theme.primary };
+          instance.addLayer({
+            id: 'building-fill',
+            type: 'fill',
+            source: 'buildings',
+            paint: { ...fill, 'fill-opacity': 0.12 },
+          });
+          instance.addLayer({
+            id: 'building-edge',
+            type: 'line',
+            source: 'buildings',
+            paint: { 'line-color': theme.primary, 'line-width': 1 },
+          });
+          // Only the selected building; its filter is updated when the selection changes.
+          instance.addLayer({
+            id: 'building-selected',
+            type: 'fill',
+            source: 'buildings',
+            paint: { ...fill, 'fill-opacity': 0.4 },
+            filter: ['==', ['get', 'id'], -1],
+          });
+          instance.on('click', 'building-fill', (event) => {
+            const id = event.features?.[0]?.properties?.id;
+            if (typeof id === 'number') onSelect(id);
+          });
+          setReady(true);
         });
 
         const bounds = new lib.LngLatBounds();
@@ -93,7 +136,9 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
   }, [buildings, onSelect, theme.primary, attempt]);
 
   useEffect(() => {
-    if (ready && selected) {
+    if (!ready) return;
+    map.current?.setFilter('building-selected', ['==', ['get', 'id'], selected?.id ?? -1]);
+    if (selected) {
       map.current?.jumpTo({ center: [selected.longitude, selected.latitude], zoom: 17 });
     }
   }, [ready, selected]);
