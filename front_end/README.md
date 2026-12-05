@@ -99,12 +99,14 @@ Builds run in the cloud on [EAS](https://docs.expo.dev/build/introduction/), usi
 
 #### Ship a build
 
-From `front_end/` (always run `eas` from here, not the repo root):
+From the repo root:
 
 ```sh
-pnpm dlx eas-cli@latest login     # once, with the team's Expo account
-pnpm dlx eas-cli@latest build -p ios --profile production --auto-submit
+pnpm --dir front_end dlx eas-cli@latest login   # once, with the team's Expo account
+make testflight
 ```
+
+`make testflight` runs `make validate-frontend` first and stops if it fails. Then it runs `eas build -p ios --profile production --auto-submit --non-interactive` from `front_end/`. `--non-interactive` means it never asks for an Apple login (see below). If credentials are missing, it fails instead. If you run `eas` by hand, do it from `front_end/`, not the repo root.
 
 This builds in the cloud (about 15–30 minutes), then uploads the build to App Store Connect. EAS increments the build number on every `production` build, so don't set it by hand. The app has no over-the-air updates, so every code change needs a new build to reach TestFlight.
 
