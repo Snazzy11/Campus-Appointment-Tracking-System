@@ -19,7 +19,6 @@ export type ScheduleEvent = {
   person?: string; // optional, for appointments
 };
 
-
 export type ScheduleWeek = {
   // The Monday the week strip starts on, "YYYY-MM-DD".
   weekStartDate: string;

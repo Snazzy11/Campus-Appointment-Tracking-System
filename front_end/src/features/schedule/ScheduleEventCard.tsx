@@ -2,7 +2,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/shared/components/Icon';
 import { ThemedText } from '@/shared/components/ThemedText';
-import { BorderWidth, Opacity, Radius, Size, Spacing, type ThemeColor } from '@/shared/constants/theme';
+import {
+  BorderWidth,
+  Opacity,
+  Radius,
+  Size,
+  Spacing,
+  type ThemeColor,
+} from '@/shared/constants/theme';
 import { formatTimeRange } from '@/shared/dates';
 import { useTheme } from '@/shared/hooks/useTheme';
 
@@ -33,42 +40,20 @@ export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: Sched
   // Confirmed appointment cards (classes, advising, study) show the time and location; able to modify
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.backgroundElement },
-      ]}
-    >
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
       {/* Colored line on the left */}
-      <View
-        style={[
-          styles.accentLine,
-          { backgroundColor: accentColor },
-        ]}
-      />
+      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
 
       {/* Appointment information */}
-      <Pressable
-        style={styles.textColumn}
-        onPress={onPress}
-        disabled={!onPress}
-      >
-        <ThemedText type="rowTitle">
-          {event.title}
-        </ThemedText>
+      <Pressable style={styles.textColumn} onPress={onPress} disabled={!onPress}>
+        <ThemedText type="rowTitle">{event.title}</ThemedText>
 
-        <ThemedText
-          type="supporting"
-          themeColor="textSecondary"
-        >
+        <ThemedText type="supporting" themeColor="textSecondary">
           {formatTimeRange(event.startTime, event.endTime)}
         </ThemedText>
 
         <View style={styles.subtitleRow}>
-          <ThemedText
-            type="supporting"
-            themeColor="textSecondary"
-          >
+          <ThemedText type="supporting" themeColor="textSecondary">
             {event.location}
           </ThemedText>
         </View>
@@ -77,7 +62,6 @@ export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: Sched
       {/* Details and Delete buttons */}
       {!isSuggestion && (onDetails || onDelete) && (
         <View style={styles.actions}>
-
           {/* Details button */}
           {onDetails && (
             <Pressable
@@ -87,16 +71,11 @@ export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: Sched
                 styles.detailsButton,
                 {
                   backgroundColor: theme.primary,
-                  opacity: pressed
-                    ? Opacity.pressed
-                    : Opacity.default,
+                  opacity: pressed ? Opacity.pressed : Opacity.default,
                 },
               ]}
             >
-              <ThemedText
-                type="button"
-                themeColor="onPrimary"
-              >
+              <ThemedText type="button" themeColor="onPrimary">
                 Details
               </ThemedText>
             </Pressable>
@@ -110,14 +89,9 @@ export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: Sched
               accessibilityLabel="Delete appointment"
               style={styles.deleteButton}
             >
-              <Icon
-                name="trash"
-                color={theme.danger}
-                size={Size.icon}
-              />
+              <Icon name="trash" color={theme.danger} size={Size.icon} />
             </Pressable>
           )}
-
         </View>
       )}
 
@@ -129,13 +103,9 @@ export function ScheduleEventCard({ event, onPress, onDetails, onDelete }: Sched
           accessibilityLabel={`Open ${event.title}`}
           style={styles.deleteButton}
         >
-          <Icon
-            name="arrowRight"
-            color={theme.primary}
-          />
+          <Icon name="arrowRight" color={theme.primary} />
         </Pressable>
       )}
-
     </View>
   );
 }
@@ -183,5 +153,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
 });
