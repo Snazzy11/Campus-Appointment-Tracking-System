@@ -2,8 +2,14 @@ import Constants from 'expo-constants';
 // Generated with Claude on 11-3-26
 
 // The address of our FastAPI backend.
-// To point the app somewhere else, set EXPO_PUBLIC_API_URL in front_end/.env (restart Expo afterwards).
+// To point the app somewhere else, set EXPO_PUBLIC_API_URL in front_end/.env.
+// Every EXPO_PUBLIC_* setting is described in docs/ENVIRONMENT.md; keep it in sync.
 const API_URL = process.env.EXPO_PUBLIC_API_URL || getDevApiUrl();
+
+// True in builds with no backend to reach (TestFlight; set in front_end/eas.json). Services then
+// return the default data bundled in their feature folder (`make export-default-data`) instead.
+// To try it locally, put EXPO_PUBLIC_DATA_SOURCE=bundled in front_end/.env and reload the app.
+export const USE_BUNDLED_DATA = process.env.EXPO_PUBLIC_DATA_SOURCE === 'bundled';
 
 // On a phone or emulator, "localhost" is the device itself, not your computer.
 // During development Expo tells us which machine is serving the app (hostUri, e.g. "192.168.1.5:8081"),

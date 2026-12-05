@@ -24,6 +24,9 @@ After installation, `pnpm web` also works from the repository root. To run the a
 ## Backend tooling
 The backend uses Python, FastAPI, PostgreSQL, and uv. `make setup` creates `.env` from `.env.example`, installs backend and frontend dependencies, and configures Git hooks. See [backend documentation](back_end/README.md).
 
+## Environment settings
+Every env variable (backend `.env`, `front_end/.env`, `eas.json`, Docker, CI) is listed in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md). Update it when you add, rename or remove one.
+
 ## Project structure
 - `front_end/`: standalone Expo application, assets, configuration, and pnpm lockfile
 - `back_end/`: Python backend code
