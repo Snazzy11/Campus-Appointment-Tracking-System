@@ -41,3 +41,11 @@ export type EventResponse = {
   is_recurring: boolean;
   details: Record<string, unknown>;
 };
+
+// What POST /api/events/import sends back: class titles by what happened to them.
+// Keep this in sync with ScheduleImportOut in back_end/cats/schemas/events.py.
+export type ScheduleImportResponse = {
+  added: string[];
+  already_added: string[];
+  no_meeting_times: string[]; // online asynchronous classes
+};

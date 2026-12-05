@@ -1,7 +1,8 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ApiError } from '@/shared/api';
 import { IconButton } from '@/shared/components/IconButton';
 import { InfoNote } from '@/shared/components/InfoNote';
 import { Screen } from '@/shared/components/Screen';
@@ -14,8 +15,8 @@ import { Radius, Size, Spacing } from '@/shared/constants/theme';
 import { addDays, formatLongDate, formatMonthAndYear, startOfWeek, today } from '@/shared/dates';
 
 import { ScheduleEventCard } from './ScheduleEventCard';
-import { getScheduleWeek } from './scheduleService';
-import { ScheduleWeek } from './types';
+import { getScheduleWeek, uploadSchedule } from './scheduleService';
+import { ScheduleImportResponse, ScheduleWeek } from './types';
 import { WeekStrip } from './WeekStrip';
 
 // Figma: "CATS · My schedule" (node 67:47)
@@ -60,6 +61,48 @@ export function ScheduleScreen() {
     setAttempt((n) => n + 1);
   }
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadNote, setUploadNote] = useState<{ message: string; isError: boolean } | null>(null);
+
+  async function upload() {
+    setUploading(true);
+    setUploadNote(null);
+    try {
+      const result = await uploadSchedule();
+      if (result) {
+        setUploadNote({ message: describeImport(result), isError: false });
+        setAttempt((n) => n + 1);
+      }
+    } catch (error) {
+      const message =
+        error instanceof ApiError && error.detail
+          ? error.detail
+          : 'The upload failed. Check your connection and try again.';
+      setUploadNote({ message, isError: true });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const uploadButton = (
+    <IconButton
+      icon="upload"
+      variant="filled"
+      accessibilityLabel="Upload class schedule"
+      onPress={upload}
+      disabled={uploading}
+    />
+  );
+
+  const uploadResult = uploadNote && (
+    <InfoNote
+      variant={uploadNote.isError ? 'error' : 'neutral'}
+      message={uploadNote.message}
+      actionLabel="Dismiss"
+      onAction={() => setUploadNote(null)}
+    />
+  );
+
   function selectDate(date: string) {
     router.setParams({ date });
   }
@@ -98,7 +141,8 @@ export function ScheduleScreen() {
   if (!week || week.weekStartDate !== weekStartDate) {
     return (
       <Screen hasTabBar>
-        <Header />
+        <Header action={uploadButton} />
+        {uploadResult}
         <View style={styles.list}>
           {weekNavigation}
           {status === 'error' ? (
@@ -125,7 +169,8 @@ export function ScheduleScreen() {
 
   return (
     <Screen hasTabBar>
-      <Header />
+      <Header action={uploadButton} />
+      {uploadResult}
 
       <View style={styles.list}>
         {weekNavigation}
@@ -162,14 +207,38 @@ export function ScheduleScreen() {
 }
 
 // The title block. Kept separate because it shows in every state of the screen.
-function Header() {
+function Header({ action }: { action: ReactNode }) {
   return (
     <ScreenHeader
       eyebrow="CATS / CAMPUS COMPANION"
       title="My schedule"
       subtitle="One place for your campus day."
+      action={action}
     />
   );
+}
+
+// e.g. "Added 2 classes. 3 online classes have no meeting times, so they weren't added."
+function describeImport(result: ScheduleImportResponse): string {
+  const parts: string[] = [];
+  if (result.added.length > 0) {
+    parts.push(`Added ${plural(result.added.length, 'class', 'classes')}.`);
+  }
+  if (result.already_added.length > 0) {
+    parts.push(
+      `${plural(result.already_added.length, 'class was', 'classes were')} already on your schedule.`,
+    );
+  }
+  if (result.no_meeting_times.length > 0) {
+    parts.push(
+      `${plural(result.no_meeting_times.length, 'online class has', 'online classes have')} no meeting times, so ${result.no_meeting_times.length === 1 ? 'it wasn’t' : 'they weren’t'} added.`,
+    );
+  }
+  return parts.length > 0 ? parts.join(' ') : 'No classes were found in that file.';
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 const styles = StyleSheet.create({
