@@ -7,6 +7,14 @@ import { useTheme } from '@/shared/hooks/useTheme';
 
 import type { LocationMapProps } from './locationMapTypes';
 
+const DEFAULT_LOC = {
+  // hardcode this elsewhere
+  latitude: 43.583,
+  longitude: -84.775,
+  latitudeDelta: 0.025,
+  longitudeDelta: 0.025,
+};
+
 // GeoJSON rings are [lon, lat] pairs; react-native-maps wants { latitude, longitude }.
 function toLatLngs(ring: number[][]) {
   return ring.map(([longitude, latitude]) => ({ latitude, longitude }));
@@ -34,20 +42,16 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
     <MapView
       ref={map}
       style={styles.map}
-      initialRegion={{
-        latitude: 43.583,
-        longitude: -84.775,
-        latitudeDelta: 0.025,
-        longitudeDelta: 0.025,
-      }}
+      initialRegion={DEFAULT_LOC}
       onMapReady={() => setReady(true)}
       rotateEnabled={false}
       pitchEnabled={false}
     >
       {buildings.flatMap((building) =>
+        // Draw building outlines
         (building.outline?.coordinates ?? []).map(([outside, ...holes], index) => (
           <Polygon
-            key={`${building.id}-${index}`}
+            key={`build-${building.id}-${index}`}
             coordinates={toLatLngs(outside)}
             holes={holes.map(toLatLngs)}
             // 8-digit hex: the last two digits are the fill's opacity.
@@ -60,6 +64,7 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
         )),
       )}
       {buildings.map((building) => (
+        // Draw building points
         <Marker
           key={building.id}
           coordinate={building}
