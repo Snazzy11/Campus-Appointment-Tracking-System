@@ -5,7 +5,6 @@ import { StyleSheet, View } from 'react-native';
 import { getCurrentProfile, signOut } from '@/features/auth/authService';
 import { StudentProfile } from '@/features/auth/types';
 import { clearDemoAppointment } from '@/features/booking/bookingService';
-import { ActionRow } from '@/shared/components/ActionRow';
 import { Button } from '@/shared/components/Button';
 import { InfoNote } from '@/shared/components/InfoNote';
 import { Screen } from '@/shared/components/Screen';

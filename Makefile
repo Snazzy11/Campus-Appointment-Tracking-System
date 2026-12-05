@@ -3,7 +3,7 @@
 export FORCE_COLOR := 1
 
 # Mark checks as fake targets
-.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks app-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck frontend-doctor frontend-fix-deps import-osm events-extend seed-schedule clean reset
+.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks app-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck frontend-doctor frontend-fix-deps import-osm events-extend seed-schedule export-default-data clean reset
 
 # Running `make` with no args also prints help
 .DEFAULT_GOAL := help
@@ -188,6 +188,9 @@ import-osm: db-migrate ## Start and migrate the db if needed, then import data/g
 seed-schedule: db-migrate ## Start and migrate the db if needed, then give the default user from .env the sample events in data/schedule_info.json
 	@echo "adding sample schedule events"
 	uv run python3 ./scripts/add_schedule_info.py
+
+export-default-data: ## Write the buildings, RSOs and sample schedule in data/ to the JSON the app bundles for builds without a backend
+	uv run python3 ./scripts/export_default_data.py
 
 events-extend: db-migrate ## Extend recurring calendar events to the 12-month horizon (run daily)
 	@echo "extending event occurrences"

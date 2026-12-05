@@ -7,16 +7,6 @@ Usage (from the repo root, with the db container running via Docker using "make 
 Scrape the data first from the website, then run this script to properly update the RSO table
 """
 
-import os
-import sys
-from pathlib import Path
-
-APP_DIR = Path(__file__).resolve().parents[1] / "back_end" / "app"
-sys.path.insert(0, str(APP_DIR))
-
-os.environ.setdefault(
-    "DATABASE_URL", "postgresql+psycopg2://cats:cats-devonly@localhost:5432/cats"
-)
 import json
 
 from cats.database.database import SessionLocal, engine
@@ -25,9 +15,6 @@ from cats.database.models.rso import RSO
 from pydantic import ValidationError
 from sqlalchemy import cast, func, select
 from sqlalchemy.exc import DataError
-os.environ.setdefault(
-    "DATABASE_URL", "postgresql+psycopg2://cats:cats-devonly@localhost:5432/cats"
-)
 
 
 def printRSO(values):

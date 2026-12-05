@@ -2,6 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # Every field is documented in docs/ENVIRONMENT.md; keep it in sync.
     # Real environment variables (e.g. from docker-compose.yml) take precedence over .env
     model_config = SettingsConfigDict(env_file=".env")
 

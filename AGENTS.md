@@ -43,6 +43,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - We build and distribute with **EAS**. On iPhones, SDK 55 and later can't use the App Store's Expo Go (it stops at SDK 54). Instead we use an Expo Go built with `eas go` and shared through our TestFlight team, or our own TestFlight builds. Both need an Apple Developer Program membership, which the team can get funding for. Android devices, the Android emulator and the iOS Simulator can install the SDK 58 Expo Go from https://expo.dev/go .
 - Prefer packages that are "Included in Expo Go" (`inExpoGo: true` in the SDK 58 docs) or are pure JavaScript, so everyone can keep developing in Expo Go. A package with custom native code needs a development build (`pnpm exec expo run:ios|android` locally, or `eas build --profile development`). Check with the team before adding one. For maps use `react-native-maps`, not `expo-maps`.
 - See `front_end/README.md` ("Mobile development" and "Conventions") for screen conventions and device setup.
+- Env variables are documented in `docs/ENVIRONMENT.md`. When you add, rename or remove one (backend `Settings`, `EXPO_PUBLIC_*`, `eas.json` `env`, Docker or CI), update that file in the same change.
 
 ## Git rules for AI agents
 
