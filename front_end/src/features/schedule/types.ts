@@ -16,7 +16,9 @@ export type ScheduleEvent = {
   location: string;
   // Short text before the location, e.g. "Sample class" or the advisor's name.
   detail: string;
+  person?: string; // optional, for appointments
 };
+
 
 export type ScheduleWeek = {
   // The Monday the week strip starts on, "YYYY-MM-DD".
