@@ -14,7 +14,9 @@ type Props = {
     onLocation: () => void;
 };
 
-export function ApptDetails({ appointment, onClose, onDelete, onLocation }: Props) {
+export function ApptDetails({ appointment, onClose, onDelete, onLocation 
+    
+}: Props) {
     const theme = useTheme();
 
     //dont display anything if no appointment is selected
@@ -25,8 +27,8 @@ export function ApptDetails({ appointment, onClose, onDelete, onLocation }: Prop
     return (
     
         <Modal visible={true} transparent={true} animationType="fade" onRequestClose={onClose}>
-            <View style={[styles.container, { backgroundColor: theme.background}]}> 
             <View style={styles.overlay}>
+            <View style={[styles.container, { backgroundColor: theme.background}]}> 
            
            {/* Header */}
            <View style={styles.header}>
@@ -52,19 +54,29 @@ export function ApptDetails({ appointment, onClose, onDelete, onLocation }: Prop
                 {formatLongDate(appointment.date)}
                 </ThemedText>
                 
-                <ThemedText>
                 <ThemedText type="bodyBold">Time</ThemedText>
+                
+                <ThemedText>
                 {(formatTimeRange(appointment.startTime, appointment.endTime))}
                 </ThemedText> 
                
-                <ThemedText>
                 <ThemedText type="bodyBold">Location</ThemedText>
-                {(appointment.location)}
+                <ThemedText>
+                    {appointment.location}
                 </ThemedText>
+
+                <ThemedText type="bodyBold">
+                    Appointment With
+                </ThemedText>
+                <ThemedText>
+                    {appointment.person ?? 'Not specified'}
+                </ThemedText>
+
             </View>
     
     {/* action btns */}
     <View style={styles.buttons}> 
+       
         <Pressable style={styles.deleteButton} onPress={onDelete}>
             <ThemedText style={{ color: "#B91C1C"}} >
             Delete
@@ -83,54 +95,54 @@ export function ApptDetails({ appointment, onClose, onDelete, onLocation }: Prop
     );
 }
 
-    const styles = StyleSheet.create({
-        overlay: {
-            flex: 1,
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: Spacing.lg,
-        },
+const styles = StyleSheet.create({
+    overlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: Spacing.lg,
+    },
 
-        container: {
-            width: "100%",
-            maxWidth: 500,
-            borderRadius: Radius.card,
-            padding: Spacing.xl,
-            gap:Spacing.lg
-        },
+    container: {
+        width: '100%',
+        maxWidth: 500,
+        borderRadius: Radius.card,
+        padding: Spacing.xl,
+        gap: Spacing.lg,
+    },
 
-        header: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center", 
-        },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
 
-        information: {
-            gap: Spacing.sm,
-        },
+    information: {
+        gap: Spacing.sm,
+    },
 
-        buttons: {
-            flexDirection: "row",
-            gap: Spacing.md,
-        },
-        deleteButton: {
-            flex: 1,
-            padding: Spacing.md,
-            borderWidth: 1,
-            borderColor: "#B91C1C",
-            borderRadius: Radius.card,
-            alignItems: "center",
-        },
+    buttons: {
+        flexDirection: 'row',
+        gap: Spacing.md,
+    },
 
-        locationButton: {
-            flex: 1,
-            padding: Spacing.md,
-            backgroundColor: "#762438",
-            borderRadius: Radius.card,
-            alignItems: "center",
-        },
+    deleteButton: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: '#B91C1C',
+        borderRadius: Radius.card,
+        padding: Spacing.md,
+        alignItems: 'center',
+    },
 
-    });
+    locationButton: {
+        flex: 1,
+        backgroundColor: '#762438',
+        borderRadius: Radius.card,
+        padding: Spacing.md,
+        alignItems: 'center',
+    },
+});
 
-
+   

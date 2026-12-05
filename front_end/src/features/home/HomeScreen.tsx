@@ -1,10 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ActionRow } from '@/shared/components/ActionRow';
-import { HeroCard } from '@/shared/components/HeroCard';
-import { Icon } from '@/shared/components/Icon';
 import { IconButton } from '@/shared/components/IconButton';
 import { InfoNote } from '@/shared/components/InfoNote';
 import { Screen } from '@/shared/components/Screen';
@@ -12,10 +10,13 @@ import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { SectionHeading } from '@/shared/components/SectionHeading';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { ThemedText } from '@/shared/components/ThemedText';
-import { Opacity, Radius, Size, Spacing, TextStyles } from '@/shared/constants/theme';
+import { Radius, Spacing, TextStyles } from '@/shared/constants/theme';
 import { formatLongDate } from '@/shared/dates';
 import { useIsWideScreen } from '@/shared/hooks/useIsWideScreen';
-import { useTheme } from '@/shared/hooks/useTheme';
+
+import { ScheduleEventCard } from '../schedule/ScheduleEventCard';
+import { ScheduleEvent } from '../schedule/types';
+import { ApptDetails } from './ApptDetails';
 
 import { getHomeSummary } from './homeService';
 import { HomeSummary } from './types';
@@ -45,13 +46,12 @@ const BUTTONS: { title: string; subtitle: string; href: Href }[] = [
 
 const SCHEDULE_ROWS = [0, 1, 2, 3];
 const SCHEDULE_ROW_HEIGHT = 84;
-const TALL_CARD_MIN_HEIGHT = 700;
 
 export function HomeScreen() {
-  const theme = useTheme();
   const isWide = useIsWideScreen();
   const [summary, setSummary] = useState<HomeSummary | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [selectedAppointment, setSelectedAppointment] = useState<ScheduleEvent | null>(null);
 
   // Adding 1 to this number makes the effect below run again, which reloads the data.
   // That is how "Try again" works.
@@ -77,6 +77,20 @@ export function HomeScreen() {
     setLoadCount(loadCount + 1);
   }
 
+  function deleteAppointment(id: string) {
+    setSummary((previous) => {
+      if (!previous) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        appointments: previous.appointments.filter((appointment) => appointment.id !== id),
+      };
+    });
+
+    setSelectedAppointment(null);
+  }
   return (
     <Screen width="wide" hasTabBar>
       {/* padding top should be consistent in all of the pages */}
@@ -123,14 +137,22 @@ export function HomeScreen() {
             />
           )}
 
-          {/* TODO: Gets schedule through the database here and maps out today's schedule */}
+          {/* Displays today's appointments */}
           {status === 'ready' &&
-            SCHEDULE_ROWS.map((i) => (
-              <View
-                key={i}
-                style={[styles.scheduleRow, { backgroundColor: theme.backgroundSelected }]}
+            summary &&
+            summary.appointments.map((appointment) => (
+              <ScheduleEventCard
+                key={appointment.id}
+                event={appointment}
+                onDetails={() => setSelectedAppointment(appointment)}
+                onDelete={() => deleteAppointment(appointment.id)}
               />
             ))}
+
+          {/* Displays a message when there are no appointments */}
+          {status === 'ready' && summary && summary.appointments.length === 0 && (
+            <ThemedText type="supporting">You have no appointments scheduled for today.</ThemedText>
+          )}
         </View>
 
         {/* Buttons for other actions you can do on the app: scheduling appointments, checking schedule for the whole week, checking the map, and maybe uploading schedule, etc */}
@@ -145,6 +167,20 @@ export function HomeScreen() {
           ))}
         </View>
       </View>
+
+      <ApptDetails
+        appointment={selectedAppointment}
+        onClose={() => setSelectedAppointment(null)}
+        onDelete={() => {
+          if (selectedAppointment) {
+            deleteAppointment(selectedAppointment.id);
+          }
+        }}
+        onLocation={() => {
+          setSelectedAppointment(null);
+          router.push('/map');
+        }}
+      />
     </Screen>
   );
 }
@@ -153,31 +189,21 @@ const styles = StyleSheet.create({
   columns: {
     gap: Spacing.xl,
   },
+
   columnsWide: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.xl,
   },
+
   column: {
     flex: 1,
   },
+
   section: {
     gap: Spacing.md,
   },
-  callout: {
-    gap: Spacing.xs,
-    padding: Spacing.lg,
-    borderRadius: Radius.card,
-  },
-  calloutLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-  },
-  scheduleRow: {
-    height: SCHEDULE_ROW_HEIGHT,
-    borderRadius: Radius.card,
-  },
+
   scheduleColumn: {
     flex: 1.5,
   },
