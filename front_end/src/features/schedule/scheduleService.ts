@@ -4,13 +4,22 @@
 
 import * as DocumentPicker from 'expo-document-picker';
 
-import { getFromApi, postFormToApi } from '@/shared/api';
-import { addDays, parseDate, toIsoDate, toTime } from '@/shared/dates';
+import { ApiError, getFromApi, postFormToApi, USE_BUNDLED_DATA } from '@/shared/api';
+import { addDays, formatWeekday, parseDate, toIsoDate, toTime } from '@/shared/dates';
 
-import { EventResponse, ScheduleEvent, ScheduleImportResponse, ScheduleWeek } from './types';
+import defaultSchedule from './defaultSchedule.json';
+import {
+  EventResponse,
+  ScheduleEvent,
+  ScheduleEventType,
+  ScheduleImportResponse,
+  ScheduleWeek,
+} from './types';
 
 // The week that starts on `weekStartDate` (a Monday, "YYYY-MM-DD"), in local time.
 export async function getScheduleWeek(weekStartDate: string): Promise<ScheduleWeek> {
+  if (USE_BUNDLED_DATA) return { weekStartDate, events: bundledWeek(weekStartDate) };
+
   // Midnight local time at both ends; the backend returns events that start in [start, end),
   // sorted by start time.
   const query = new URLSearchParams({
@@ -39,9 +48,42 @@ function toScheduleEvent(event: EventResponse): ScheduleEvent {
   };
 }
 
+// The bundled sample schedule (data/schedule_info.json) as the week's meetings, sorted like the
+// backend's. Every entry repeats weekly, so the same classes show up in every week.
+function bundledWeek(weekStartDate: string): ScheduleEvent[] {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(weekStartDate, offset));
+  return days.flatMap((date) =>
+    defaultSchedule
+      .filter((entry) => entry.days_of_week.includes(formatWeekday(date)))
+      .map((entry, index) => {
+        const [hours, minutes] = entry.start_time.split(':').map(Number);
+        const start = parseDate(date);
+        start.setHours(hours, minutes);
+        const end = new Date(start.getTime() + entry.length * 60_000);
+        return {
+          id: `${date}-${index}`,
+          type: entry.tag as ScheduleEventType,
+          title: entry.title,
+          date,
+          startTime: toTime(start),
+          endTime: toTime(end),
+          location: entry.location,
+          detail: entry.tag === 'class' ? entry.with_who : '',
+        };
+      })
+      .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+  );
+}
+
 // Asks the student for their Course Schedule PDF and adds its classes to their calendar.
 // Returns null if they closed the picker without choosing a file.
 export async function uploadSchedule(): Promise<ScheduleImportResponse | null> {
+  if (USE_BUNDLED_DATA) {
+    throw new ApiError(
+      'Schedule upload needs the backend',
+      "Uploading a schedule isn't available in this version of the app yet.",
+    );
+  }
   const picked = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
   if (picked.canceled) return null;
   const asset = picked.assets[0];

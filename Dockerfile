@@ -1,7 +1,7 @@
 FROM python:3.14.7-slim-trixie
 
 # Pinned so builds are reproducible; bump alongside the uv version the team uses locally
-COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.8 /uv /uvx /bin/
 
 ENV PYTHONUNBUFFERED=1
 

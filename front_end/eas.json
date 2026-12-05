@@ -5,10 +5,12 @@
   },
   "build": {
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_DATA_SOURCE": "bundled" }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_DATA_SOURCE": "bundled" }
     }
   },
   "submit": {

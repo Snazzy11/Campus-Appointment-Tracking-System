@@ -40,7 +40,7 @@ phone ──(1) app code, port 8081────▶ your computer  (make mobile-u
 phone ──(2) API requests, port 8000─▶ your computer  (make backend-up)
 ```
 
-On a phone, `localhost` means the phone itself. During development `src/shared/api.ts` automatically uses the address of the computer running Expo instead, so you don't need to configure anything. To point the app at a different backend, create `front_end/.env` with `EXPO_PUBLIC_API_URL=http://<host>:8000` and restart Expo.
+On a phone, `localhost` means the phone itself. During development `src/shared/api.ts` automatically uses the address of the computer running Expo instead, so you don't need to configure anything. To point the app at a different backend, create `front_end/.env` with `EXPO_PUBLIC_API_URL=http://<host>:8000` and reload the app. Every frontend setting is listed in [docs/ENVIRONMENT.md](../docs/ENVIRONMENT.md).
 
 ### Run it
 
@@ -195,6 +195,7 @@ Every screen gets its data by calling a function in its feature's `<feature>Serv
 
 - **Real:** `locationService.ts` calls `GET /api/locations` (every building) and `GET /api/locations/saved` (the current user's saved buildings); `savePlace`/`unsavePlace` send `PUT`/`DELETE /api/locations/saved/{id}` from the Map.
 - **Fake:** every other service returns sample data from the design, because the backend has no endpoint for it yet. Each of those files says so in a comment at the top. They call `simulateRequest()` from `shared/fakeBackend.ts`, which waits a moment like a real request.
+- **Bundled (builds without a backend):** TestFlight and other EAS builds have no backend to reach, so `eas.json` sets `EXPO_PUBLIC_DATA_SOURCE=bundled`. Then `locationService`, `rsoService` and `scheduleService` return the default data from `data/`, saved as `default*.json` in their feature folders, instead of calling the API. In that mode, saved places reset when the app closes and schedule upload is turned off. After changing a file in `data/`, run `make export-default-data` and commit the JSON. To try it locally, put `EXPO_PUBLIC_DATA_SOURCE=bundled` in `front_end/.env` and reload the app. Once the backend is hosted, remove that `env` from `eas.json` and set `EXPO_PUBLIC_API_URL` there instead.
 - **To see every error state:** set `SIMULATE_FAKE_BACKEND_ERRORS = true` in `shared/fakeBackend.ts` (set it back before committing). To see Saved places' error state, stop the backend.
 - **To connect a feature to the backend:** change only its service file to use `getFromApi(...)`, and make `types.ts` match the Pydantic model. See `FRONTEND_TASKS.md`.
 
@@ -239,7 +240,7 @@ Every screen gets its data by calling a function in its feature's `<feature>Serv
 
 - **`File.web.tsx`**: on the web, Expo automatically uses `File.web.tsx` instead of `File.tsx`, so a change to one isn't seen on the other platform. (`useColorScheme` has a web version.)
 - **Hiding a route from the tab bar**: use `tabBarButton: () => null`, not `href: null`. In Expo Router 58, `href: null` makes the tab "hidden", and hidden tabs redirect to the first tab when opened.
-- **Phones and `localhost`**: on a phone, `localhost` means the phone itself. In development the app automatically calls the backend on port 8000 of the computer running Expo (`src/shared/api.ts`), so the backend must be running on that computer (`make backend-up` or `make api-up`; see [Mobile development](#mobile-development)). To use a different backend, create `front_end/.env` with `EXPO_PUBLIC_API_URL=http://<host>:8000` and restart `pnpm web`/`pnpm start`. `.env` changes only apply after a restart.
+- **Phones and `localhost`**: on a phone, `localhost` means the phone itself. In development the app automatically calls the backend on port 8000 of the computer running Expo (`src/shared/api.ts`), so the backend must be running on that computer (`make backend-up` or `make api-up`; see [Mobile development](#mobile-development)). To use a different backend, create `front_end/.env` with `EXPO_PUBLIC_API_URL=http://<host>:8000` and fully reload the app (see [docs/ENVIRONMENT.md](../docs/ENVIRONMENT.md)).
 - **Adding packages**: from inside `front_end/`, run `pnpm exec expo install <package>` (not `pnpm add`). From the repo root, use `pnpm --dir front_end exec expo install <package>`. Running it from the root without `--dir` fails with `Command "expo" not found`. We still use pnpm: `expo install` picks versions that work with our Expo SDK and then installs them with pnpm. Expo's docs write this as `npx expo install`, which does the same thing. Don't use npm or yarn to install packages in this project.
 - **Data looks wrong?** Check the backend first with `curl localhost:8000/locations` or http://localhost:8000/docs. If the API is right, the bug is in the frontend.
 - **CORS errors in the console**: the backend only allows requests from `localhost:8081`; see `allow_origins` in `back_end/cats/api/main.py`.
