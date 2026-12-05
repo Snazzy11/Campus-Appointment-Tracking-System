@@ -61,7 +61,7 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
               ),
             },
           });
-          const fill = { 'fill-color': theme.primary };
+          const fill = { 'fill-color': theme.mapHighlight };
           instance.addLayer({
             id: 'building-fill',
             type: 'fill',
@@ -72,7 +72,7 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
             id: 'building-edge',
             type: 'line',
             source: 'buildings',
-            paint: { 'line-color': theme.primary, 'line-width': 1 },
+            paint: { 'line-color': theme.mapHighlight, 'line-width': 1 },
           });
           // Only the selected building; its filter is updated when the selection changes.
           instance.addLayer({

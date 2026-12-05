@@ -36,6 +36,7 @@ const lightColors = {
   mapBuilding: '#D9CEBD',
   mapBuildingText: '#514B44',
   mapPark: '#BDCAA7',
+  mapHighlight: '#651E3B',
 };
 
 // `typeof lightColors` makes TypeScript complain if dark mode is missing a color that light mode has.
@@ -61,6 +62,7 @@ const darkColors: typeof lightColors = {
   mapBuilding: '#514B41',
   mapBuildingText: '#F1E8DB',
   mapPark: '#465738',
+  mapHighlight: '#651E3B',
 };
 
 export const Colors = {
