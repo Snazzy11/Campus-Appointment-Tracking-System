@@ -35,59 +35,9 @@ export function ScheduleEventCard({ event, onPress }: ScheduleEventCardProps) {
   const accentColor = theme[ACCENT_COLORS[event.type]];
   const isSuggestion = event.type === 'suggestion';
 
-  // The suggestion card has its own wording instead of a time and location (see Figma).
-  const eyebrow = isSuggestion
-    ? 'A LITTLE ROOM IN YOUR DAY'
-    : formatTimeRange(event.startTime, event.endTime);
-  const subtitle = isSuggestion
-    ? 'Explore a sample advising appointment'
-    : `${event.detail} · ${event.location}`;
+  // Confirmed appointment cards (classes, advising, study) show the time and location; able to modify
 
-  const content = (
-    <>
-      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
-      <View style={styles.textColumn}>
-        <ThemedText type="eyebrow" style={{ color: accentColor }}>
-          {eyebrow}
-        </ThemedText>
-        <ThemedText type="rowTitle">{event.title}</ThemedText>
-        <View style={styles.subtitleRow}>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {subtitle}
-          </ThemedText>
-          {isSuggestion && (
-            <Icon name="arrowRight" color={theme.textSecondary} size={Size.iconSmall} />
-          )}
-        </View>
-      </View>
-    </>
-  );
 
-  const cardStyle = [styles.card, { backgroundColor: theme.backgroundElement }];
-
-  if (!onPress) {
-    return (
-      <View
-        style={cardStyle}
-        accessible
-        accessibilityLabel={`${eyebrow}. ${event.title}. ${subtitle}`}
-      >
-        {content}
-      </View>
-    );
-  }
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${eyebrow}. ${event.title}. ${subtitle}`}
-      style={({ pressed }) => [cardStyle, pressed && { opacity: Opacity.pressed }]}
-    >
-      {content}
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
   card: {
@@ -111,4 +61,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.xs,
   },
-});
+

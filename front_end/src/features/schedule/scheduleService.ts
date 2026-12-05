@@ -30,8 +30,8 @@ function classEvent(date: string): ScheduleEvent {
     date,
     startTime: '08:30',
     endTime: '09:45',
-    location: 'Science building',
-    detail: 'Sample class',
+    location: 'Pearce Hall 127',
+    detail: 'Adv Algorithms and Data Structures',
   };
 }
 
@@ -39,12 +39,12 @@ function studyEvent(date: string): ScheduleEvent {
   return {
     id: `study-${date}`,
     type: 'study',
-    title: 'A little focus time',
+    title: 'STUDY GRIND',
     date,
     startTime: '12:00',
     endTime: '13:00',
     location: 'Library',
-    detail: 'Sample study block',
+    detail: 'Finals coming up',
   };
 }
 
@@ -71,12 +71,12 @@ export async function getScheduleWeek(): Promise<ScheduleWeek> {
     events.push({
       id: 'advising-suggestion',
       type: 'suggestion',
-      title: 'Book time for your next step',
+      title: 'Appointment with your advisor',
       date: DEFAULT_SELECTED_DATE,
       startTime: '10:00',
       endTime: '10:30',
-      location: '',
-      detail: '',
+      location: 'Advising center',
+      detail: 'Schedule a meeting with your academic advisor',
     });
   }
 
