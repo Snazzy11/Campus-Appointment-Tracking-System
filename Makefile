@@ -3,7 +3,7 @@
 export FORCE_COLOR := 1
 
 # Mark checks as fake targets
-.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks app-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck frontend-doctor frontend-fix-deps import-osm events-extend seed-schedule export-default-data clean reset
+.PHONY: help setup setup-env setup-frontend setup-backend setup-hooks app-up web-up mobile-up build-web backend-up backend-down api-up db-up db-migrate db-revision require-message db-downgrade health status logs test-backend lint format format-check typecheck validate validate-backend validate-frontend frontend-lint frontend-format frontend-format-check frontend-typecheck frontend-doctor frontend-fix-deps import-osm events-extend seed-schedule testflight export-default-data clean reset
 
 # Running `make` with no args also prints help
 .DEFAULT_GOAL := help
@@ -174,6 +174,12 @@ validate-frontend: ## Run all frontend validations
 	$(MAKE) frontend-format-check
 	$(MAKE) frontend-lint
 	$(MAKE) frontend-typecheck
+
+##@ Ship
+
+testflight: validate-frontend ## Check the frontend, then build iOS on EAS and upload it to TestFlight (requires eas login and apple credentials)
+	@echo "building iOS on EAS and submitting to TestFlight (about 15-30 minutes)"
+	cd front_end && pnpm dlx eas-cli@latest build --platform ios --profile production --auto-submit --non-interactive
 
 ##@ All checks
 
