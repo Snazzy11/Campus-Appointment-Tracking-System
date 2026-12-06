@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.sm,
     padding: Spacing.lg,
-    borderRadius: Radius.hero,
+    borderRadius: 5,
   },
 });

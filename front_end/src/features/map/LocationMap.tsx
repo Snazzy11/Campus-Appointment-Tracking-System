@@ -55,8 +55,8 @@ export function LocationMap({ buildings, selected, onSelect }: LocationMapProps)
             coordinates={toLatLngs(outside)}
             holes={holes.map(toLatLngs)}
             // 8-digit hex: the last two digits are the fill's opacity.
-            fillColor={theme.primary + (selected?.id === building.id ? '66' : '22')}
-            strokeColor={theme.primary}
+            fillColor={theme.mapHighlight + (selected?.id === building.id ? '66' : '22')}
+            strokeColor={theme.mapHighlight}
             strokeWidth={1}
             tappable
             onPress={() => onSelect(building.id)}
