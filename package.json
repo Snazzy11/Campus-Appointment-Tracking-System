@@ -10,5 +10,8 @@
     "lint": "pnpm --dir front_end lint",
     "typecheck": "pnpm --dir front_end typecheck",
     "build": "pnpm --dir front_end build"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
   }
 }

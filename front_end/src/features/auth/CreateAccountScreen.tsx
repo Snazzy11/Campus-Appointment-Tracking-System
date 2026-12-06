@@ -17,7 +17,7 @@ import { validateEmail, validateName, validateNewPassword } from './validation';
 // Figma: "CATS · Create account" (node 67:12)
 export function CreateAccountScreen() {
   // Prefilled for the demo walkthrough, as in the design.
-  const [name, setName] = useState('Alex Student');
+  const [name, setName] = useState('Jane Doe');
   const [email, setEmail] = useState('student@cmich.edu');
   const [password, setPassword] = useState('catsdemo1');
   const [nameError, setNameError] = useState('');
@@ -53,11 +53,7 @@ export function CreateAccountScreen() {
 
   return (
     <Screen width="form">
-      <ScreenHeader
-        title="Join your campus"
-        subtitle="A little less juggling. A lot more CATS."
-        onBack={() => goBackOr('/sign-in')}
-      />
+      <ScreenHeader title="Sign Up" onBack={() => goBackOr('/sign-in')} />
 
       <View style={styles.fields}>
         <TextField
@@ -65,6 +61,7 @@ export function CreateAccountScreen() {
           value={name}
           onChangeText={setName}
           errorText={nameError}
+          helperText="Enter your first and last name."
           autoComplete="name"
           autoCapitalize="words"
           textContentType="name"
@@ -75,7 +72,7 @@ export function CreateAccountScreen() {
           value={email}
           onChangeText={setEmail}
           errorText={emailError}
-          helperText="Use your @cmich.edu email address."
+          helperText="Enter your @cmich.edu email address."
           keyboardType="email-address"
           autoComplete="email"
           autoCapitalize="none"
@@ -94,10 +91,6 @@ export function CreateAccountScreen() {
           disabled={isSubmitting}
         />
       </View>
-
-      <ThemedText type="caption" themeColor="textSecondary">
-        Demo details are filled in so you can explore. No account is created in this prototype.
-      </ThemedText>
 
       {formError !== '' && <InfoNote variant="error" message={formError} />}
 
@@ -123,3 +116,5 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
 });
+
+// add an "already have an account? Sign in" link at the bottom of the screen

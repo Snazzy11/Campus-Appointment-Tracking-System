@@ -11,7 +11,7 @@ import { Colors, Radius, Spacing } from '@/shared/constants/theme';
 import { useColorScheme } from '@/shared/hooks/useColorScheme';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { enterApp } from '@/shared/navigation';
-
+import { TextStyles } from '@/shared/constants/theme';
 // Figma: "CATS · Welcome" (node 67:2)
 export function WelcomeScreen() {
   const theme = useTheme();
@@ -38,16 +38,12 @@ export function WelcomeScreen() {
   }, []);
 
   return (
-    <Screen width="form" backgroundColor="primary" contentStyle={styles.content}>
+    <Screen width="wide" backgroundColor="primary" contentStyle={styles.content}>
       {/* This screen has a dark maroon background in light mode (and light pink in dark mode),
           so the status bar text flips to stay readable. Only while this screen is visible. */}
       {isFocused && <StatusBar style={isDark ? 'dark' : 'light'} />}
 
       <View style={styles.top}>
-        <ThemedText type="eyebrow" themeColor="brandAccent">
-          MADE FOR YOUR CAMPUS
-        </ThemedText>
-
         <View style={[styles.wordmark, { backgroundColor: theme.brandAccent }]}>
           {/* The gold panel is the same in light and dark mode, so the letters always use the
               light-mode maroon. (Dark mode's pink 'primary' would be unreadable on gold.) */}
@@ -61,11 +57,11 @@ export function WelcomeScreen() {
           </ThemedText>
         </View>
 
-        <ThemedText type="welcomeTitle" themeColor="onPrimary">
-          Campus life.{'\n'}All together.
+        <ThemedText type="welcomeTitle" themeColor="onPrimary" style={TextStyles.title}>
+          Campus Appointment Tracking System
         </ThemedText>
         <ThemedText type="body" themeColor="onPrimary">
-          Your people, your plans, your way around. A campus companion for every day.
+          A hub for all of your scheduling needs for Central Michigan University students!
         </ThemedText>
 
         <View style={[styles.universityBadge, { backgroundColor: theme.backgroundSelected }]}>
@@ -83,9 +79,6 @@ export function WelcomeScreen() {
           loading={isRestoringSession}
           onPress={() => router.push('/sign-in')}
         />
-        <ThemedText type="caption" themeColor="onPrimary" style={styles.footer}>
-          A little less searching. A lot more living.
-        </ThemedText>
       </View>
     </Screen>
   );
@@ -108,7 +101,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.card,
   },
   bottom: {
     gap: Spacing.lg,
